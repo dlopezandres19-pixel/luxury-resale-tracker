@@ -167,6 +167,18 @@
       "total_engagement": 14757,
       "n_videos": 6,
       "keyword": "爱马仕"
+    },
+    {
+      "date": "2026-12-14",
+      "score": 6686,
+      "total_views": 0,
+      "total_likes": 3524,
+      "total_comments": 494,
+      "total_shares": 2300,
+      "total_collects": 368,
+      "total_engagement": 6686,
+      "n_videos": 6,
+      "keyword": "爱马仕"
     }
   ],
   "Dior": [
@@ -351,6 +363,18 @@
       "total_engagement": 154043,
       "n_videos": 11,
       "keyword": "卡地亚"
+    },
+    {
+      "date": "2026-12-14",
+      "score": 5874,
+      "total_views": 0,
+      "total_likes": 4599,
+      "total_comments": 168,
+      "total_shares": 877,
+      "total_collects": 230,
+      "total_engagement": 5874,
+      "n_videos": 2,
+      "keyword": "卡地亚"
     }
   ],
   "Gucci": [
@@ -519,6 +543,18 @@
       "total_shares": 964,
       "total_collects": 1110,
       "total_engagement": 17058,
+      "n_videos": 2,
+      "keyword": "古驰"
+    },
+    {
+      "date": "2026-12-14",
+      "score": 2830,
+      "total_views": 0,
+      "total_likes": 1050,
+      "total_comments": 433,
+      "total_shares": 1200,
+      "total_collects": 147,
+      "total_engagement": 2830,
       "n_videos": 2,
       "keyword": "古驰"
     }
@@ -690,6 +726,18 @@
       "total_collects": 0,
       "total_engagement": 2,
       "n_videos": 1,
+      "keyword": "路易威登"
+    },
+    {
+      "date": "2026-12-14",
+      "score": 9538,
+      "total_views": 0,
+      "total_likes": 8105,
+      "total_comments": 224,
+      "total_shares": 717,
+      "total_collects": 492,
+      "total_engagement": 9538,
+      "n_videos": 4,
       "keyword": "路易威登"
     }
   ]
