@@ -6,9 +6,12 @@ maxItems budget).
 
 Self-healing (added Sep 21, 2026 — Vestiaire intermittently returns 0
 listings, a soft block on the actor's side):
-  1. Skips models that already have an entry for today, so the later
-     catch-up run only retries what failed (and never overwrites
-     manual entries).
+  1. Skips models that already have an entry from the last 6 days, so the
+     later catch-up run only retries what failed (and never overwrites
+     manual entries). Uses a 6-day window, not "today": GitHub can delay
+     scheduled runs by many hours, and a catch-up that slipped past
+     midnight UTC used to re-scrape everything with the next day's date
+     (Dec 14 → Dec 15, 2026).
   2. Two passes per run: models that fail pass 1 are retried after a
      cool-down.
   3. Saves after every successful model, so a timeout never loses data.
@@ -28,7 +31,7 @@ import json
 import os
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from urllib.request import urlopen, Request
 from urllib.error import HTTPError, URLError
@@ -125,25 +128,28 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--region", required=True, choices=["EU"])
     ap.add_argument("--force", action="store_true",
-                    help="re-scrape every model even if today's entry exists")
+                    help="re-scrape every model even if a recent entry exists")
     args = ap.parse_args()
 
     token = os.environ["APIFY_TOKEN"]
     region_cfg = REGION_CONFIG[args.region]
     msrp = load_msrp()
-    today = datetime.now(timezone.utc).date().isoformat()
+    today_d = datetime.now(timezone.utc).date()
+    today = today_d.isoformat()
+    # Weekly cadence: an entry from the last 6 days counts as "this week's" data.
+    recent_cutoff = (today_d - timedelta(days=6)).isoformat()
 
     history, _ = load_history(args.region)
     done = set()
     if not args.force:
         done = {m for m, arr in history.items()
-                if any(e.get("date") == today for e in arr)}
+                if any(recent_cutoff <= (e.get("date") or "") <= today for e in arr)}
     pending = [m for m in VESTIAIRE_QUERIES if m not in done]
 
     if done:
-        print(f"Already saved today ({today}): {', '.join(sorted(done))} — skipping")
+        print(f"Already saved this week (since {recent_cutoff}): {', '.join(sorted(done))} — skipping")
     if not pending:
-        print("All models already have today's data. Nothing to do.")
+        print("All models already have this week's data. Nothing to do.")
         return
 
     for p in range(1, N_PASSES + 1):
