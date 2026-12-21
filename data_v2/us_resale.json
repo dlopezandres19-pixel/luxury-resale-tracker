@@ -205,6 +205,19 @@
       "msrp_used": 14900,
       "currency": "USD",
       "_source": "rebag"
+    },
+    {
+      "date": "2026-12-21",
+      "vr_median": 1.4695,
+      "vr_mean": 1.4389,
+      "n_listings": 10,
+      "n_listings_warning": false,
+      "n_sold_snapshot": null,
+      "avg_days_to_sell": null,
+      "price_median": 21895.0,
+      "msrp_used": 14900,
+      "currency": "USD",
+      "_source": "rebag"
     }
   ],
   "Hermès Birkin 25": [
@@ -414,6 +427,19 @@
       "msrp_used": 13500,
       "currency": "USD",
       "_source": "rebag"
+    },
+    {
+      "date": "2026-12-21",
+      "vr_median": 2.2672,
+      "vr_mean": 2.2006,
+      "n_listings": 10,
+      "n_listings_warning": false,
+      "n_sold_snapshot": null,
+      "avg_days_to_sell": null,
+      "price_median": 30607.5,
+      "msrp_used": 13500,
+      "currency": "USD",
+      "_source": "rebag"
     }
   ],
   "Hermès Kelly 25": [
@@ -575,6 +601,19 @@
       "date": "2026-12-14",
       "vr_median": 2.1898,
       "vr_mean": 2.0809,
+      "n_listings": 10,
+      "n_listings_warning": false,
+      "n_sold_snapshot": null,
+      "avg_days_to_sell": null,
+      "price_median": 30000.0,
+      "msrp_used": 13700,
+      "currency": "USD",
+      "_source": "rebag"
+    },
+    {
+      "date": "2026-12-21",
+      "vr_median": 2.1898,
+      "vr_mean": 2.1386,
       "n_listings": 10,
       "n_listings_warning": false,
       "n_sold_snapshot": null,
@@ -749,6 +788,19 @@
       "n_sold_snapshot": null,
       "avg_days_to_sell": null,
       "price_median": 21990.0,
+      "msrp_used": 14400,
+      "currency": "USD",
+      "_source": "rebag"
+    },
+    {
+      "date": "2026-12-21",
+      "vr_median": 1.2325,
+      "vr_mean": 1.2944,
+      "n_listings": 10,
+      "n_listings_warning": false,
+      "n_sold_snapshot": null,
+      "avg_days_to_sell": null,
+      "price_median": 17747.5,
       "msrp_used": 14400,
       "currency": "USD",
       "_source": "rebag"
@@ -963,6 +1015,19 @@
       "msrp_used": 2240,
       "currency": "USD",
       "_source": "rebag"
+    },
+    {
+      "date": "2026-12-21",
+      "vr_median": 0.7991,
+      "vr_mean": 0.7866,
+      "n_listings": 10,
+      "n_listings_warning": false,
+      "n_sold_snapshot": null,
+      "avg_days_to_sell": null,
+      "price_median": 1790.0,
+      "msrp_used": 2240,
+      "currency": "USD",
+      "_source": "rebag"
     }
   ],
   "LV Speedy 25": [
@@ -1174,6 +1239,19 @@
       "msrp_used": 1980,
       "currency": "USD",
       "_source": "rebag"
+    },
+    {
+      "date": "2026-12-21",
+      "vr_median": 0.9268,
+      "vr_mean": 0.9977,
+      "n_listings": 10,
+      "n_listings_warning": false,
+      "n_sold_snapshot": null,
+      "avg_days_to_sell": null,
+      "price_median": 1835.0,
+      "msrp_used": 1980,
+      "currency": "USD",
+      "_source": "rebag"
     }
   ],
   "LV Pochette Métis": [
@@ -1358,6 +1436,19 @@
       "msrp_used": 2840,
       "currency": "USD",
       "_source": "rebag"
+    },
+    {
+      "date": "2026-12-21",
+      "vr_median": 0.8151,
+      "vr_mean": 0.8313,
+      "n_listings": 10,
+      "n_listings_warning": false,
+      "n_sold_snapshot": null,
+      "avg_days_to_sell": null,
+      "price_median": 2315.0,
+      "msrp_used": 2840,
+      "currency": "USD",
+      "_source": "rebag"
     }
   ],
   "LV Alma BB": [
@@ -1539,6 +1630,19 @@
       "n_sold_snapshot": null,
       "avg_days_to_sell": null,
       "price_median": 1390,
+      "msrp_used": 2000,
+      "currency": "USD",
+      "_source": "rebag"
+    },
+    {
+      "date": "2026-12-21",
+      "vr_median": 0.845,
+      "vr_mean": 0.827,
+      "n_listings": 10,
+      "n_listings_warning": false,
+      "n_sold_snapshot": null,
+      "avg_days_to_sell": null,
+      "price_median": 1690.0,
       "msrp_used": 2000,
       "currency": "USD",
       "_source": "rebag"
