@@ -1,0 +1,42 @@
+name: LVMH Share Price — Daily (EPA MC)
+
+on:
+  schedule:
+    # Weekdays 17:41 UTC = after the Paris close (17:30 CET). Off-the-hour minute
+    # because GitHub delays runs scheduled at :00.
+    - cron: '41 17 * * 1-5'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lvmh-price
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install yfinance
+
+      - name: Fetch MC.PA daily closes
+        run: python scraper/fetch_lvmh_price.py
+
+      - name: Commit updated data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data_v2/lvmh_price.json
+          if git diff --staged --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "chore: LVMH share price $(date -u +%Y-%m-%d)"
+          git pull --rebase origin main
+          git push
