@@ -2,142 +2,1787 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Luxury Resale Tracker</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LVMH (MC) | GRAM Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-  body { font-family: system-ui, sans-serif; background: #0a1628; color: #e8ecf4; padding: 20px; margin: 0; }
-  h1 { color: #d4af37; font-size: 20px; text-transform: uppercase; }
-  .subtitle { color: #8a9bb8; font-size: 12px; margin-bottom: 20px; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
-  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
-  .panel { background: #122036; border: 1px solid #2a4162; border-radius: 8px; padding: 16px; }
-  .panel-title { color: #d4af37; font-size: 13px; text-transform: uppercase; margin-bottom: 10px; border-bottom: 1px solid #2a4162; padding-bottom: 8px; }
-  .chart-container { position: relative; height: 300px; margin-bottom: 16px; }
-  table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  th { text-align: left; padding: 6px; color: #5a6b85; font-size: 10px; text-transform: uppercase; border-bottom: 1px solid #2a4162; }
-  th.num, td.num { text-align: right; }
-  td { padding: 8px 6px; border-bottom: 1px solid rgba(42,65,98,0.4); }
-  .vr-main { color: #d4af37; font-weight: 600; }
-  .delta-up { color: #4ade80; }
-  .delta-down { color: #f87171; }
-  .delta-flat { color: #8a9bb8; }
-  .note { background: #122036; border: 1px solid #2a4162; border-radius: 8px; padding: 16px; font-size: 10.5px; color: #8a9bb8; line-height: 1.6; }
-  .note h3 { color: #d4af37; font-size: 11px; text-transform: uppercase; margin-bottom: 8px; }
-  .note p { margin-bottom: 6px; }
-  .note strong { color: #e8ecf4; }
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&display=swap');
+  :root {
+    --bg:#f7f8fa; --card:#ffffff; --border:#e4e7ec; --border-light:#f0f2f5;
+    --text-primary:#1a1a2e; --text-secondary:#344054; --text-muted:#667085; --text-light:#98a2b3;
+    --accent:#1b3a5c; --accent-light:#2e6da4; --accent-gold:#c4953a;
+    --c-luxury:#2e9e6b; --c-hermes:#e8a020; --c-lv:#5b9bd5;
+    --c-cartier:#c0392b; --c-gucci:#6dba6d; --c-dior:#7b68ae;
+    --c-retail:#4a90c4; --c-conf:#9b59b6; --c-jewelry:#e67e22;
+    --positive:#2e9e6b; --negative:#c0392b;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text-primary);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;min-height:100vh;font-size:13px;}
+  .header{background:#1b3a5c;border-bottom:1px solid #15304d;padding:20px 44px 16px;display:flex;align-items:center;justify-content:space-between;}
+  .header-left{display:flex;flex-direction:column;}
+  .header h1{font-family:'Lucida Bright','Playfair Display',Georgia,serif;font-size:22px;font-weight:700;color:#ffffff;}
+  .header p{font-size:10px;color:rgba(255,255,255,0.6);margin-top:3px;letter-spacing:.06em;text-transform:uppercase;}
+  .header-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;}
+  .date-badge{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:6px;padding:5px 12px;font-size:10px;color:rgba(255,255,255,0.75);letter-spacing:.04em;}
+  .source-tag{font-size:9px;color:rgba(255,255,255,0.45);margin-top:4px;text-align:right;}
+  .dashboard{padding:24px 44px;display:flex;flex-direction:column;gap:22px;}
+  .section-header{display:flex;align-items:center;gap:14px;margin-bottom:2px;background:#E2E9F0;margin-left:-44px;margin-right:-44px;padding:10px 44px;}
+  .section-label{font-family:'Lucida Bright','Playfair Display',Georgia,serif;font-size:13px;font-weight:600;color:#193C6C;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;}
+  .section-line{flex:1;height:1px;background:linear-gradient(90deg,#B8C8D8,transparent);}
+  .section-sub{font-size:10px;color:#193C6C;letter-spacing:.04em;opacity:0.7;}
+  .nbs-charts-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;}
+  .signal-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;margin-bottom:6px;}
+  .signal-badge.green{background:rgba(46,158,107,.1);color:#2e9e6b;border:1px solid rgba(46,158,107,.25);}
+  .signal-badge.yellow{background:rgba(232,160,32,.1);color:#c4820a;border:1px solid rgba(232,160,32,.25);}
+  .signal-badge.red{background:rgba(192,57,43,.1);color:#c0392b;border:1px solid rgba(192,57,43,.25);}
+  .signal-panel{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:22px 24px;}
+  .signal-title{font-family:'Lucida Bright','Playfair Display',Georgia,serif;font-size:14px;font-weight:600;color:var(--accent);margin-bottom:4px;}
+  .signal-subtitle{font-size:10px;color:var(--text-muted);margin-bottom:16px;letter-spacing:.04em;}
+  .signal-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .signal-item{background:var(--bg);border-radius:9px;padding:14px 16px;border:1px solid var(--border-light);}
+  .signal-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+  .signal-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+  .signal-name{font-size:11px;font-weight:600;color:var(--text-primary);}
+  .signal-text{font-size:10.5px;color:var(--text-secondary);line-height:1.6;}
+  .signal-text em{color:var(--text-muted);font-style:italic;}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:22px 24px;}
+  .panel-title{font-family:'Lucida Bright','Playfair Display',Georgia,serif;font-size:14px;font-weight:600;color:var(--accent);margin-bottom:3px;}
+  .panel-subtitle{font-size:10px;color:var(--text-muted);letter-spacing:.05em;text-transform:uppercase;margin-bottom:14px;min-height:14px;}
+  .chart-wrap{position:relative;height:180px;}
+  .chart-wrap-tall{position:relative;height:220px;}
+  .period-tag{display:inline-block;background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:10px;color:var(--text-muted);letter-spacing:.05em;margin-left:8px;vertical-align:middle;}
+  .legend{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;}
+  .legend-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text-secondary);}
+  .legend-dot{width:9px;height:9px;border-radius:50%;}
+  .kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;}
+  .kpi-card{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:16px 14px;position:relative;overflow:hidden;}
+  .kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:11px 11px 0 0;}
+  .kpi-card.luxury::before{background:var(--c-luxury);}
+  .kpi-card.hermes::before{background:var(--c-hermes);}
+  .kpi-card.lv::before{background:var(--c-lv);}
+  .kpi-card.dior::before{background:var(--c-dior);}
+  .kpi-card.cartier::before{background:var(--c-cartier);}
+  .kpi-card.gucci::before{background:var(--c-gucci);}
+  .kpi-label{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:5px;}
+  .kpi-brand{font-family:'Lucida Bright','Playfair Display',Georgia,serif;font-size:13px;font-weight:600;color:var(--accent);margin-bottom:7px;}
+  .kpi-value{font-size:19px;font-weight:600;color:var(--accent-light);}
+  .kpi-change{display:inline-flex;align-items:center;gap:4px;margin-top:5px;font-size:11px;font-weight:500;padding:3px 8px;border-radius:20px;}
+  .kpi-change.down{background:rgba(74,144,196,.1);color:var(--accent-light);}
+  .kpi-change.up{background:rgba(192,57,43,.1);color:#c0392b;}
+  .kpi-sub{font-size:10px;color:var(--text-muted);margin-top:4px;}
+  .selector-row{display:flex;align-items:center;justify-content:space-between;}
+  .selector-label{font-size:11px;color:var(--text-muted);letter-spacing:.05em;text-transform:uppercase;}
+  .time-selector{display:flex;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:3px;}
+  .time-btn{font-family:'Segoe UI',system-ui,sans-serif;font-size:12px;font-weight:500;padding:7px 22px;border-radius:7px;border:none;cursor:pointer;background:transparent;color:var(--text-muted);letter-spacing:.04em;transition:all .2s;}
+  .time-btn.active{background:var(--accent);color:#fff;}
+  .time-btn:hover:not(.active){background:var(--border-light);color:var(--text-primary);}
+  .charts-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  .val-tags{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 12px;}
+  .vtag{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;padding:3px 9px;border-radius:4px;letter-spacing:.02em;}
+  .vtag.current{background:#eef4ff;color:#2e6da4;border:1px solid #bdd4f0;}
+  .vtag.median{background:#fff3e8;color:#e07820;border:1px solid #f5c992;}
+  .vtag.disc{background:#edfaf3;color:#2e9e6b;border:1px solid #9ee0be;}
+  .vtag.prem{background:#fef0ee;color:#c0392b;border:1px solid #f0b5ae;}
+  .val-notes{margin-top:12px;display:flex;flex-direction:column;gap:6px;}
+  .val-note{font-size:10.5px;color:var(--text-secondary);line-height:1.55;padding-left:10px;border-left:2px solid var(--border);}
+  .insights-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+  .insight-card{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:18px 16px;}
+  .insight-dot-row{display:flex;align-items:center;gap:7px;margin-bottom:8px;}
+  .insight-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+  .insight-brand{font-size:11px;font-weight:600;color:var(--text-primary);letter-spacing:.03em;}
+  .insight-title{font-size:12px;font-weight:600;color:var(--accent-gold);margin-bottom:5px;line-height:1.35;}
+  .insight-text{font-size:11px;color:var(--text-secondary);line-height:1.6;}
+  .insight-source{font-size:9.5px;color:var(--text-muted);margin-top:8px;font-style:italic;}
+  .notes-bar{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:16px 26px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+  .note-item{display:flex;gap:9px;align-items:flex-start;}
+  .note-num{font-family:'Lucida Bright','Playfair Display',Georgia,serif;font-size:20px;font-weight:700;color:var(--accent-light);line-height:1;flex-shrink:0;}
+  .note-text{font-size:11px;color:var(--text-muted);line-height:1.55;}
+  .note-text strong{color:var(--text-secondary);font-weight:500;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+  .fade-in{animation:fadeIn .3s ease forwards;}
+  .tab-container{display:flex;gap:8px;margin-bottom:16px;}
+  .tab-btn{font-family:'Segoe UI',system-ui,sans-serif;font-size:13px;font-weight:500;padding:10px 24px;border-radius:9px;border:1px solid var(--border);cursor:pointer;background:var(--card);color:var(--text-muted);transition:all .2s;}
+  .tab-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .tab-btn:hover:not(.active){background:var(--bg);color:var(--text-primary);}
+  .tab-content{display:none;}
+  .tab-content.active{display:block;}
+  .correlation-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+  .corr-item{background:var(--bg);border:1px solid var(--border-light);border-radius:9px;padding:14px 16px;}
+  .corr-header{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .corr-dot{width:10px;height:10px;border-radius:50%;}
+  .corr-brand{font-size:11px;font-weight:600;}
+  .corr-signal{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;margin-bottom:6px;}
+  .corr-signal.strong{background:rgba(46,158,107,.1);color:#2e9e6b;border:1px solid rgba(46,158,107,.25);}
+  .corr-signal.mixed{background:rgba(232,160,32,.1);color:#c4820a;border:1px solid rgba(232,160,32,.25);}
+  .corr-signal.weak{background:rgba(192,57,43,.1);color:#c0392b;border:1px solid rgba(192,57,43,.25);}
+  .corr-text{font-size:10px;color:var(--text-secondary);line-height:1.5;}
+  .resale-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  @media(max-width:900px){.resale-grid{grid-template-columns:1fr;}}
+  .resale-panel{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:22px 24px;}
+  .resale-panel-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;}
+  .resale-panel-title{font-family:'Lucida Bright','Playfair Display',Georgia,serif;font-size:14px;font-weight:600;color:var(--accent);}
+  .resale-source-tag{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-top:3px;}
+  .resale-chart-wrap{position:relative;height:190px;margin-bottom:16px;}
+  .resale-table{width:100%;border-collapse:collapse;font-size:10.5px;}
+  .resale-table th{color:var(--text-muted);font-weight:500;letter-spacing:.06em;text-transform:uppercase;font-size:9px;padding:5px 8px;border-bottom:1px solid var(--border);text-align:left;}
+  .resale-table td{padding:6px 8px;border-bottom:1px solid var(--border-light);color:var(--text-secondary);vertical-align:middle;}
+  .resale-table tr:last-child td{border-bottom:none;}
+  .resale-table .vr-val{color:var(--accent-gold);font-weight:600;font-size:11px;}
+  .resale-table .delta-up{color:#2e9e6b;font-weight:600;}
+  .resale-table .delta-down{color:#c0392b;font-weight:600;}
+  .resale-table .delta-neu{color:var(--text-muted);}
+  .resale-table-title{font-size:10px;color:var(--text-muted);letter-spacing:.05em;text-transform:uppercase;margin-bottom:8px;}
+  .price-toggle{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;color:var(--text-secondary);background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:5px 10px;cursor:pointer;user-select:none;margin-bottom:8px;}
+  .price-toggle input{margin:0;cursor:pointer;accent-color:#6ea0d2;}
+  .price-toggle .pt-swatch{width:18px;height:10px;border-top:1.5px solid rgba(110,160,210,0.9);background:rgba(160,200,240,0.35);border-radius:1px;}
+  .price-toggle .pt-note{color:var(--text-muted);font-style:italic;}
+  .bu-select{background:var(--bg);color:var(--text-primary);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:12px;font-family:'Segoe UI',system-ui,sans-serif;}
 </style>
 </head>
 <body>
-  <h1>Luxury Resale Value Retention Tracker</h1>
-  <div class="subtitle" id="subtitle">Loading...</div>
 
-  <div class="grid">
-    <div class="panel">
-      <div class="panel-title">Handbags — Source: Foxytotes</div>
-      <div class="chart-container"><canvas id="bagsChart"></canvas></div>
-      <table id="bags-table"><thead><tr><th>Brand</th><th class="num">VR</th><th class="num">Δ d-1</th><th class="num">Min</th><th class="num">Max</th><th class="num">n</th></tr></thead><tbody></tbody></table>
+<div class="header">
+  <div class="header-left">
+    <h1>LVMH (MC) | GRAM Dashboard</h1>
+    <p>Organic Performance of LoBs · Asia Performance · Brand Durability · Macro Indicators · Resale Value Retention</p>
+  </div>
+  <div class="header-right">
+    <div class="date-badge" id="headerDateBadge">WeChat: Dec 27, 2026 · NBS: 3Q26 GDP · Nov 2026 retail · Resale: auto-weekly</div>
+    <div class="source-tag">Sources: LVMH/Hermès/Kering filings · Tencent WeChat Index · Douyin/抖音 · NBS/Eurostat/BEA · Vestiaire Collective · Xianyu/Goofish · ZZER · Rebag</div>
+  </div>
+</div>
+
+<div class="dashboard">
+
+  <!-- ══ SECTION 0/1: LVMH F&LG + ASIA ══ -->
+  <div class="section-header">
+    <div class="section-label">① LVMH Performance — per LoBs &amp; Asia (ex. Japan)</div>
+    <div class="section-line"></div>
+    <div class="section-sub" id="lvmhSectionSub">LVMH quarterly filings · Peer 10-Qs (Hermès, Kering) · Updated quarterly on earnings release</div>
+  </div>
+
+  <div class="resale-grid">
+    <div class="resale-panel">
+      <div class="resale-panel-header">
+        <div>
+          <div class="resale-panel-title" id="buChartTitle">Organic Revenue Growth (%)</div>
+          <div class="resale-source-tag">Quarterly / annual organic growth · Source: LVMH filings</div>
+        </div>
+        <div>
+          <select id="buSelector" class="bu-select">
+            <option value="LVMH">LVMH (Total Revenue)</option>
+            <option value="Fashion and Leather Goods" selected>Fashion &amp; Leather Goods</option>
+            <option value="Watches and Jewelry">Watches &amp; Jewelry</option>
+            <option value="Perfume and Cosmetics">Perfume &amp; Cosmetics</option>
+            <option value="Wines and Spirits">Wines &amp; Spirits</option>
+            <option value="Selective Retailing">Selective Retailing</option>
+          </select>
+        </div>
+      </div>
+      <div class="resale-chart-wrap"><canvas id="buGrowthChart"></canvas></div>
+      <div style="height:1px;background:var(--border);margin:16px 0;"></div>
+      <div class="resale-panel-title" id="buEbitTitle" style="font-size:13px;margin-bottom:10px;">EBIT Margin (%)</div>
+      <div class="resale-chart-wrap"><canvas id="buEbitChart"></canvas></div>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:11px;color:var(--text-muted);line-height:1.6;" id="buInsights"></div>
     </div>
-    <div class="panel">
-      <div class="panel-title">Watches — Source: Watchcharts</div>
-      <div class="chart-container"><canvas id="watchesChart"></canvas></div>
-      <table id="watches-table"><thead><tr><th>Brand</th><th class="num">VR</th><th class="num">Δ d-1</th><th class="num">Min</th><th class="num">Max</th><th class="num">n</th></tr></thead><tbody></tbody></table>
+    <div class="resale-panel">
+      <div class="resale-panel-header">
+        <div>
+          <div class="resale-panel-title">Asia (ex. Japan) — LVMH vs. Peers</div>
+          <div class="resale-source-tag">Organic growth (quarterly) &amp; revenue exposure to the region</div>
+        </div>
+        <div>
+          <div class="legend" style="flex-direction:column;gap:5px;align-items:flex-end;">
+            <div class="legend-item"><div class="legend-dot" style="background:#1b3a5c"></div>LVMH</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#e8a020"></div>Hermès</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#5b9bd5"></div>Kering</div>
+          </div>
+        </div>
+      </div>
+      <div class="resale-chart-wrap"><canvas id="asiaPeerChart"></canvas></div>
+      <div class="resale-table-title" style="margin-top:10px;">Asia (ex. Japan) Revenue Exposure · 1H26 & LTM</div>
+      <table class="resale-table">
+        <thead><tr><th>Company</th><th>Organic Growth (3Q26)</th><th>Revenue Exposure (1H26)</th><th>Revenue Exposure (LTM)</th></tr></thead>
+        <tbody id="asiaPeerTableBody"></tbody>
+      </table>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:11px;color:var(--text-muted);line-height:1.6;">
+        <div style="margin-bottom:6px;">• LVMH's Asia (ex. Japan) growth was positive for four straight quarters (3Q25–2Q26, peaking at +7% in 1Q26) before turning negative again in 3Q26 (-5%) — in line with Kering (-5%, down from -1% in 2Q26), which has been negative in every quarter shown.</div>
+        <div>• Hermès' Asia (ex. Japan) organic growth stalled at 0% in 3Q26 (from +2.5% in 2Q26) — its weakest print in the series shown, though still the only one of the three peers not in negative territory. It carries ~1.5x LVMH's revenue exposure to the region (40% vs. 29%): relative resilience holds, but momentum is fading.</div>
+      </div>
     </div>
   </div>
 
-<div class="note">
-    <h3>Methodology & Notes</h3>
-    <p><strong>Value Retention (VR)</strong> = current resale value / original retail price. VR &gt; 100% means the item sells above retail on the secondary market; VR &lt; 100% means it has depreciated relative to its original price.</p>
-    <p><strong>How each index is calculated.</strong> For every brand, the VR shown in the chart is a weighted average by MSRP (for handbags) or Retail Price (for watches), meaning more expensive items carry proportionally more weight. This is the standard methodology used by resale indices such as Rebag Clair. The table below each chart shows the latest daily snapshot: the weighted VR, the min and max VR observed across items that day (as a measure of dispersion), and <em>n</em>, the number of items in the sample.</p>
-    <p><strong>Sample.</strong> Approximately 35 handbags across 5 designers (Hermès, Louis Vuitton, Dior, Gucci, Saint Laurent). Approximately 150 watch references across 4 brands (Rolex, Cartier, Hublot, Piaget). Where possible, each brand is measured using its icon models — for example, Rolex is tracked through the Submariner, Daytona, GMT-Master, Datejust and Explorer. Brands marked with 🟡 in the table are measured using the top 5 most-listed references on the source instead of the icon list, and should be read as indicative rather than curated.</p>
-    <p><strong>Geographic coverage.</strong> Both data sources are US and Western-centric. The tracker does not capture Chinese domestic resale (Plum, ZZER, Xianyu), the Japanese pre-owned market (Komehyo, Brand Off) or Middle Eastern private sales. Values should be interpreted as indicators of Western authenticated resale, not a global benchmark.</p>
-    <p><strong>Representativeness.</strong> The underlying transaction base of reference sources such as Rebag Clair represents well under 1% of global resale GMV. Values should be read as directional tendency indicators, not absolute market valuations. A flat line or lack of dispersion for a given brand on a given day typically reflects a source-side limitation rather than a true absence of movement.</p>
-    <p style="margin-top:14px; padding-top:10px; border-top:1px solid #2a4162; color:#5a6b85;">Data updates automatically once per day during the night. The history begins on the first day the tracker was activated and grows over time.</p>
+  <!-- ══ SECTION 2: NBS ══ -->
+  <div class="section-header">
+    <div class="section-label">② Macro Indicators — USA · Europe · China</div>
+    <div class="section-line"></div>
+    <div class="section-sub">National Bureau of Statistics China · Eurostat · BEA/Census · Latest available: 3Q26 GDP (China · Euro · USA) + FY26E/FY27E forecasts · Nov 2026 (China & USA Retail; Euro Oct 2026) · Nov 2026 (Euro & USA Confidence; China Sep 2026)</div>
   </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;">
+    <div class="panel">
+      <div class="panel-title">Consumer Confidence — China · Euro Zone · USA</div>
+      <div class="signal-badge yellow" style="margin-bottom:8px;">⚠ Different bases, own axis each — China last print 89.0 in Sep (Oct–Nov pending), matching Abr's low for the year; Europe slid from -14.9 (Jul) to -19.0 in Oct, its weakest since Abr (-20.6), then -18.0 in Nov; USA held near 48 in Sep–Oct, then rebounded to 51.5 in Nov</div>
+      <div class="panel-subtitle">NBS/OECD · EA.CONS (Eurostat) · UMCSENT (Michigan) · Jan–Nov 2026 · China Oct–Nov pending</div>
+      <div class="chart-wrap"><canvas id="confChart"></canvas></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Retail Sales Growth (YoY %) — China · Euro Zone · USA</div>
+      <div class="signal-badge yellow" style="margin-bottom:8px;">⚠ China's Sep rebound (+1.1%) faded — +0.4% in Oct and +0.5% in Nov, stuck well below Q1 levels (+2.8% Jan); Euro (revised series) slows to +0.2% in Sep and +0.1% in Oct, Nov pending; USA stays strong at +6.9% (Oct) and +6.2% (Nov)</div>
+      <div class="panel-subtitle">NBS · Eurostat · US Census · Jan–Nov 2026 · *China Feb interpolated — NBS reports Jan-Feb combined (Lunar New Year) · Euro Nov pending</div>
+      <div class="chart-wrap"><canvas id="retailChart"></canvas></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">GDP Growth (YoY %) — China · Euro Zone · USA</div>
+      <div class="signal-badge yellow" style="margin-bottom:8px;">⚠ Q3 2026: all three regions improve vs Q2 — China 4.5%, Euro Zone 1.3%, USA 2.1%. FY26E: China 4.6% / Euro 1.1% / USA 2.4%. FY27E: China eases to 4.4%, Euro edges up to 1.2%, USA 2.3%</div>
+      <div class="panel-subtitle">Quarterly (Q1–Q3 2026) + FY2026E & FY2027E forecasts (dashed) · Source: NBS · Eurostat · BEA</div>
+      <div class="chart-wrap"><canvas id="gdpChart"></canvas></div>
+    </div>
+    <div class="panel" style="grid-column: 1 / -1;">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:10px;">
+        <div>
+          <div class="panel-title">China Tier-1 Affluent Housing Wealth Proxy (YoY %)</div>
+          <div class="panel-subtitle">Second-hand residential · Beijing, Shanghai, Shenzhen, Guangzhou · Source: NBS 70-city index · Jan 2019 – Oct 2026</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;">
+          <div style="display:flex;flex-direction:column;gap:3px;">
+            <label style="font-size:9px;color:var(--text-muted);letter-spacing:.06em;text-transform:uppercase;">City</label>
+            <select id="housingCitySelector" class="bu-select">
+              <option value="Tier-1 Avg" selected>Tier-1 Avg</option>
+              <option value="Beijing">Beijing</option>
+              <option value="Shanghai">Shanghai</option>
+              <option value="Shenzhen">Shenzhen</option>
+              <option value="Guangzhou">Guangzhou</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="legend" style="margin-bottom:10px;">
+        <div class="legend-item"><div class="legend-dot" style="background:#5b9bd5"></div>&lt;90m² — Mass Market / Aspirational</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#e8a020"></div>90–144m² — Upper Middle / Affluent</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#2e9e6b"></div>&gt;144m² — Luxury / HNWI Proxy</div>
+        <div class="legend-item"><div style="width:22px;height:10px;background:rgba(110,110,120,0.55);border:1px solid rgba(80,80,90,0.85);border-radius:2px;display:inline-block;margin-right:5px;"></div>LVMH Asia ex Japan Organic Growth (right axis, quarterly bars — actual, LVMH filings · 1Q21 +86% truncated with axis break)</div>
+      </div>
+      <div style="position:relative;height:380px;margin-bottom:10px;">
+        <canvas id="housingChart"></canvas>
+      </div>
+      <!-- Start Date Slider -->
+      <div style="padding:8px 4px 4px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:10px;color:var(--text-muted);white-space:nowrap;" id="housingSliderStartLabel">Jan-19</span>
+          <input type="range" id="housingSlider" min="0" max="93" value="0" style="flex:1;cursor:pointer;accent-color:#1b3a5c;">
+          <span style="font-size:10px;color:var(--text-muted);white-space:nowrap;" id="housingSliderEndLabel">Oct-26</span>
+        </div>
+        <div style="text-align:center;font-size:9px;color:var(--text-muted);margin-top:2px;">← Drag to set start date · End date fixed at latest data point</div>
+      </div>
+      <div id="housingDynamicNote" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:11px;color:var(--text-muted);line-height:1.6;"></div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 3: WECHAT ══ -->
+  <div class="section-header">
+    <div class="section-label">③ WeChat Index — Brand Monitor</div>
+    <div class="section-line"></div>
+    <div class="section-sub">Tencent WeChat Index Mini Program · Daily weighted engagement score · Dec 27, 2026</div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi-card luxury"><div class="kpi-label">Benchmark</div><div class="kpi-brand">Luxury (General)</div><div class="kpi-value">14.9M</div><div class="kpi-change down">▼ 2.95% vs prev. day</div><div class="kpi-sub">Dec 27, 2026 · Off a ~18.1M Christmas peak (Dec 23)</div></div>
+    <div class="kpi-card hermes"><div class="kpi-label">Hermès</div><div class="kpi-brand">Hermès</div><div class="kpi-value">10.0M</div><div class="kpi-change down">▼ 8.59% vs prev. day</div><div class="kpi-sub">Dec 27, 2026 · Lowest since Nov 26</div></div>
+    <div class="kpi-card lv"><div class="kpi-label">LVMH flagship</div><div class="kpi-brand">Louis Vuitton</div><div class="kpi-value">4.5M</div><div class="kpi-change down">▼ 50.41% vs prev. day</div><div class="kpi-sub">Off a ~16.5M Christmas Eve spike</div></div>
+    <div class="kpi-card cartier"><div class="kpi-label">Richemont</div><div class="kpi-brand">Cartier</div><div class="kpi-value">2.8M</div><div class="kpi-change down">▼ 19.02% vs prev. day</div><div class="kpi-sub">Lowest since Dec 12</div></div>
+    <div class="kpi-card gucci"><div class="kpi-label">Kering</div><div class="kpi-brand">Gucci</div><div class="kpi-value">1.3M</div><div class="kpi-change down">▼ 5.13% vs prev. day</div><div class="kpi-sub">Dec 27, 2026 · Lowest since at least September</div></div>
+  </div>
+
+  <div class="selector-row">
+    <div class="selector-label">Select time period — updates all charts & insights below</div>
+    <div class="time-selector">
+      <button class="time-btn" id="btn-7d" onclick="setView('7d',this)">7 Days</button>
+      <button class="time-btn active" id="btn-30d" onclick="setView('30d',this)">30 Days</button>
+      <button class="time-btn" id="btn-1y" onclick="setView('1y',this)">All History (1 Year)</button>
+    </div>
+  </div>
+
+  <div class="charts-row">
+    <div class="panel">
+      <div class="panel-title">Index Trend <span class="period-tag" id="lineTag">Last 30 Days</span></div>
+      <div class="panel-subtitle" id="lineSub">Nov 28 – Dec 27, 2026 · Daily weighted engagement score</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#2e9e6b"></div>Luxury (General)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#e8a020"></div>Hermès</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#5b9bd5"></div>Louis Vuitton</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#c0392b"></div>Cartier</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#6dba6d"></div>Gucci</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#7b68ae"></div>Dior</div>
+        <div class="legend-item" style="font-size:9px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-left:8px;">Log scale — single axis</div>
+      </div>
+      <div class="chart-wrap-tall"><canvas id="lineChart"></canvas></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title" style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <span>Average Index by Brand <span class="period-tag" id="barTag">Last 30 Days</span></span>
+        <span style="font-size:9px;color:var(--text-muted);font-weight:400;letter-spacing:.03em;text-align:right;">● % = Relative Share<br>(among Hermès/LV/Cartier/Gucci/Dior)</span>
+      </div>
+      <div class="panel-subtitle" id="barSub">Nov 28 – Dec 27, 2026 · Hover bars for exact values</div>
+      <div style="height:34px"></div>
+      <div class="chart-wrap-tall"><canvas id="barChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="insights-row" id="insightsRow"></div>
+
+  <!-- ══ SECTION 4: DOUYIN ══ -->
+  <div class="section-header">
+    <div class="section-label">④ Douyin Brand Monitor — China Engagement</div>
+    <div class="section-line"></div>
+    <div class="section-sub">抖音 · ~750M daily users · Weekly video volume · Videos published on Douyin mentioning each brand · Auto-updated from GitHub repo</div>
+  </div>
+
+  <div class="kpi-row" id="douyinKpiRow">
+    <div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:20px;font-size:11px;">Loading Douyin data…</div>
+  </div>
+
+  <div class="selector-row" style="margin-top:4px;">
+    <div class="selector-label">Select time period</div>
+    <div class="time-selector" id="douyinSelectorParent">
+      <button class="time-btn active" onclick="setDouyinView('4w',this)">4 Weeks</button>
+      <button class="time-btn" onclick="setDouyinView('12w',this)">12 Weeks</button>
+      <button class="time-btn" onclick="setDouyinView('all',this)">All History</button>
+    </div>
+  </div>
+
+  <div class="charts-row">
+    <div class="panel">
+      <div class="panel-title">Weekly Video Volume <span class="period-tag" id="douyinLineTag">Last 4 Weeks</span></div>
+      <div class="panel-subtitle" id="douyinLineSub">Number of videos published on Douyin mentioning each brand in the prior 7 days · Higher = more organic buzz</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--c-hermes)"></div>Hermès</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--c-lv)"></div>Louis Vuitton</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--c-cartier)"></div>Cartier</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--c-gucci)"></div>Gucci</div>
+      </div>
+      <div class="chart-wrap-tall"><canvas id="douyinLineChart"></canvas></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Avg Weekly Videos by Brand <span class="period-tag" id="douyinBarTag">Last 4 Weeks</span></div>
+      <div class="panel-subtitle" id="douyinBarSub">Average number of videos published per week across the selected period</div>
+      <div style="height:34px"></div>
+      <div class="chart-wrap-tall"><canvas id="douyinBarChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 5: RESALE TRACKER ══ -->
+  <div class="section-header">
+    <div class="section-label">⑤ Luxury Resale Value Retention — USA · Europe · China</div>
+    <div class="section-line"></div>
+    <div class="section-sub" id="resaleSectionSub">Value retention across 6 tracked models · Rebag (US) · Vestiaire Collective (EU) · Xianyu/Goofish + ZZER (China) · Auto-updated weekly (ZZER manual)</div>
+  </div>
+  <div style="font-size:11px;color:var(--text-muted);margin-top:-10px;margin-bottom:4px;font-style:italic;">China (Xianyu/Goofish) is an unauthenticated P2P marketplace — filtered for likely replicas by price floor + keyword exclusion, but residual risk remains. VR below 1.00x for Hermès models may reflect <strong>daigou</strong> (代购) dynamics: parallel importers who source in Europe at lower prices and resell in China below the official MSRP, which is inflated by import duties. Not directly comparable to US/EU authenticated sources.</div>
+
+  <div class="resale-grid">
+
+    <!-- Panel 1: Regional Index -->
+    <div class="resale-panel">
+      <div class="resale-panel-header">
+        <div>
+          <div class="resale-panel-title" id="indexPanelTitle">Resale Value Retention Index — By Region</div>
+          <div class="resale-source-tag" id="indexPanelSubtitle">Average VR — Hermès (Birkin 25/30, Kelly 25/28)</div>
+          <div id="indexDataNote" style="display:none;margin-top:6px;max-width:440px;font-size:10px;line-height:1.45;color:#8a5a00;background:rgba(232,160,32,.08);border-left:3px solid #e8a020;border-radius:4px;padding:5px 8px;"></div>
+          <div id="indexStalenessBadge"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+          <select id="brandGroupSelector" class="bu-select">
+            <option value="hermes" selected>Hermès</option>
+            <option value="lvdior">Louis Vuitton</option>
+          </select>
+          <div class="legend" style="flex-direction:column;gap:5px;align-items:flex-end;">
+            <div class="legend-item"><div class="legend-dot" style="background:#d4a84b"></div>USA</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#2ecc71"></div>Europe</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#4a90c4"></div>China · Xianyu ⚠</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#9b59b6"></div>China · ZZER</div>
+          </div>
+        </div>
+      </div>
+      <label class="price-toggle"><input type="checkbox" id="idxPriceToggle"><span class="pt-swatch"></span>Show LVMH (EPA: MC) share price · € (right axis)<span class="pt-note" id="idxPriceToggleNote"></span></label>
+      <div class="resale-chart-wrap"><canvas id="resaleIndexChart"></canvas></div>
+      <div class="resale-table-title" id="indexSnapshotTitle">Latest Snapshot · Loading…</div>
+      <table class="resale-table">
+        <thead><tr><th>Region</th><th>Avg VR (x)</th><th>Models w/ data</th><th>Source</th></tr></thead>
+        <tbody id="resaleIndexTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Panel 2: Model Detail -->
+    <div class="resale-panel">
+      <div class="resale-panel-header">
+        <div>
+          <div class="resale-panel-title">Model Detail — By Region</div>
+          <div class="resale-source-tag">VR, liquidity &amp; sample size for one model across all 3 regions</div>
+        </div>
+        <div>
+          <select id="modelSelector" class="bu-select">
+            <option value="Hermès Birkin 25">Hermès Birkin 25</option>
+            <option value="Hermès Birkin 30">Hermès Birkin 30</option>
+            <option value="Hermès Kelly 25">Hermès Kelly 25</option>
+            <option value="Hermès Kelly 28">Hermès Kelly 28</option>
+            <option value="LV Neverfull MM">LV Neverfull MM</option>
+            <option value="LV Speedy 25">LV Speedy 25</option>
+            <option value="LV Pochette Métis">LV Pochette Métis</option>
+            <option value="LV Alma BB">LV Alma BB</option>
+          </select>
+        </div>
+      </div>
+      <label class="price-toggle"><input type="checkbox" id="mdPriceToggle"><span class="pt-swatch"></span>Show LVMH (EPA: MC) share price · € (right axis)<span class="pt-note" id="mdPriceToggleNote"></span></label>
+      <div class="resale-chart-wrap"><canvas id="modelDetailChart"></canvas></div>
+      <div class="resale-table-title" id="modelSnapshotTitle">Latest Snapshot · Loading…</div>
+      <table class="resale-table">
+        <thead><tr><th>Region</th><th>Retail Price (MSRP)</th><th>Median Resale Price</th><th>VR (x)</th><th>n listings</th></tr></thead>
+        <tbody id="modelDetailTableBody"></tbody>
+      </table>
+      <div id="modelAnomalyFlag"></div>
+    </div>
+
+    <!-- Panel 3: Resale Price vs Retail Price — NEW -->
+    <div class="resale-panel" style="grid-column: 1 / -1;">
+      <div class="resale-panel-header">
+        <div>
+          <div class="resale-panel-title">Resale Price vs. Retail Price — Historical Evolution</div>
+          <div class="resale-source-tag">Median resale price vs. MSRP retail price · Weekly snapshots · Select model and region</div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;justify-content:flex-end;">
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <label style="font-size:9px;color:var(--text-muted);letter-spacing:.06em;text-transform:uppercase;">Model</label>
+            <select id="priceEvolutionModelSelector" class="bu-select">
+              <option value="Hermès Birkin 25">Hermès Birkin 25</option>
+              <option value="Hermès Birkin 30">Hermès Birkin 30</option>
+              <option value="Hermès Kelly 25">Hermès Kelly 25</option>
+              <option value="Hermès Kelly 28">Hermès Kelly 28</option>
+              <option value="LV Neverfull MM">LV Neverfull MM</option>
+              <option value="LV Speedy 25">LV Speedy 25</option>
+              <option value="LV Pochette Métis">LV Pochette Métis</option>
+              <option value="LV Alma BB">LV Alma BB</option>
+              <option value="avg_hermes">Avg. Hermès</option>
+              <option value="avg_lv">Avg. Louis Vuitton</option>
+            </select>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <label style="font-size:9px;color:var(--text-muted);letter-spacing:.06em;text-transform:uppercase;">Region</label>
+            <select id="priceEvolutionRegionSelector" class="bu-select">
+              <option value="US">USA (USD)</option>
+              <option value="EU">Europe (EUR)</option>
+              <option value="CN">China · Xianyu (CNY) ⚠</option>
+              <option value="ZZ">China · ZZER (CNY)</option>
+            </select>
+          </div>
+          <div class="legend" style="flex-direction:column;gap:4px;align-items:flex-end;margin-bottom:0;">
+            <div class="legend-item"><div class="legend-dot" style="background:#e8a020"></div>Resale (median)</div>
+            <div class="legend-item"><div style="width:9px;height:2px;background:rgba(27,58,92,0.5);border-top:2px dashed rgba(27,58,92,0.5);"></div><span style="margin-left:5px;">Retail (MSRP)</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI row -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px;" id="priceEvolutionKpis"></div>
+
+      <div style="position:relative;height:260px;margin-bottom:16px;">
+        <canvas id="priceEvolutionChart"></canvas>
+      </div>
+
+      <div style="font-size:10px;color:var(--text-muted);line-height:1.6;padding-top:10px;border-top:1px solid var(--border);">
+        Retail price shown as dashed line — updates only when MSRP changes (stored as <code>msrp_used</code> per weekly snapshot, so historical changes are preserved).
+        Resale = median of authenticated listings scraped that week. China · Xianyu is unauthenticated P2P — treat as directional only. China · ZZER (只二) is an authenticated platform; data collected manually from listing screenshots.
+        "Avg. Hermès" and "Avg. LV" show the simple average across all tracked models for that brand in the selected region.
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ SECTION 7: VALUATION ══ -->
+  <div class="section-header">
+    <div class="section-label">⑥ Valuation</div>
+    <div class="section-line"></div>
+    <div class="section-sub" id="valuationSubtitle">Capital IQ · NTM multiples · Monthly · Mar 2011 – Oct 2026 · n=188 observations</div>
+  </div>
+
+  <div class="time-selector" id="valSelectorParent" style="margin-bottom:16px;">
+    <button class="time-btn active" onclick="setValView('lvmh',this)">LVMH Only</button>
+    <button class="time-btn" onclick="setValView('peers',this)">LVMH vs. Peers</button>
+  </div>
+
+  <div class="charts-row">
+
+    <!-- P/E NTM -->
+    <div class="panel">
+      <div class="panel-title">P/E NTM — LVMH<span id="valPePeersSuffix" style="display:none;"> vs. Peers</span></div>
+      <div class="panel-sub" id="valPeSub">Capital IQ forward multiple · Monthly end-of-period</div>
+      <div class="val-tags" id="valPeTags"></div>
+      <div class="chart-wrap-tall"><canvas id="chartPE"></canvas></div>
+      <div class="val-notes" id="valPeNotes"></div>
+    </div>
+
+    <!-- EV/EBITDA NTM -->
+    <div class="panel">
+      <div class="panel-title">EV/EBITDA NTM — LVMH<span id="valEvPeersSuffix" style="display:none;"> vs. Peers</span></div>
+      <div class="panel-sub" id="valEvSub">Capital IQ forward multiple · Monthly end-of-period</div>
+      <div class="val-tags" id="valEvTags"></div>
+      <div class="chart-wrap-tall"><canvas id="chartEV"></canvas></div>
+      <div class="val-notes" id="valEvNotes"></div>
+    </div>
+
+  </div>
+
+  <div style="font-size:9.5px;color:var(--text-light);padding:10px 2px 0;line-height:1.6;">
+    Source: Capital IQ (ENXTPA:MC, ENXTPA:RMS, ENXTPA:KER, SWX:CFR) · Updated manually from LVMH_Dashboard.xlsx (tabs "PE NTM" / "EVEBITDA NTM") · Richemont data begins May 2011.
+  </div>
+
+  <!-- Methodology -->
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:11px;padding:18px 24px;">
+    <div style="font-family:'Lucida Bright',Georgia,serif;font-size:14px;font-weight:600;color:var(--accent);margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:8px;">📊 Data Sources &amp; Methodology</div>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:14px;">
+      <div style="display:flex;gap:8px;align-items:flex-start;"><div style="font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:var(--accent-light);line-height:1;flex-shrink:0;">①</div><div style="font-size:10px;color:var(--text-muted);line-height:1.55;"><strong style="color:var(--text-secondary);font-weight:500;">WeChat Index:</strong> Weighted engagement score from 1.38B monthly active users. Measures public content volume + engagement. Primary signal for mainland consumer sentiment.</div></div>
+      <div style="display:flex;gap:8px;align-items:flex-start;"><div style="font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:var(--accent-light);line-height:1;flex-shrink:0;">②</div><div style="font-size:10px;color:var(--text-muted);line-height:1.55;"><strong style="color:var(--text-secondary);font-weight:500;">Douyin Index (proxy):</strong> Weekly engagement score from top 10 most-liked videos per brand published in the prior 7 days (likes + comments + shares + saves). Tracks Hermès, LV, Cartier, Gucci. Directional proxy for the official 抖音指数 — data accumulates weekly from Sep 15, 2026.</div></div>
+      <div style="display:flex;gap:8px;align-items:flex-start;"><div style="font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:var(--accent-light);line-height:1;flex-shrink:0;">③</div><div style="font-size:10px;color:var(--text-muted);line-height:1.55;"><strong style="color:var(--text-secondary);font-weight:500;">NBS Data:</strong> Official China government statistics. Monthly retail YoY%. Published ~15th at stats.gov.cn/english.</div></div>
+      <div style="display:flex;gap:8px;align-items:flex-start;"><div style="font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:var(--accent-light);line-height:1;flex-shrink:0;">④</div><div style="font-size:10px;color:var(--text-muted);line-height:1.55;"><strong style="color:var(--text-secondary);font-weight:500;">Resale (Rebag US / Vestiaire EU / Xianyu CN):</strong> VR = median resale ÷ MSRP (expressed as 0.0x, where 1.00x = retail price). US from Rebag (authenticated). EU from Vestiaire Collective (authenticated). China from Xianyu (unauthenticated P2P) — filtered for replicas; treat as directional — and from ZZER 只二 (authenticated, manually collected). China VR below 1.00x on Hermès may reflect <em>daigou</em> (代购) — parallel importers sourcing in Europe and underselling the local MSRP, which is inflated by import duties.</div></div>
+      <div style="display:flex;gap:8px;align-items:flex-start;"><div style="font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:var(--accent-light);line-height:1;flex-shrink:0;">⑤</div><div style="font-size:10px;color:var(--text-muted);line-height:1.55;"><strong style="color:var(--text-secondary);font-weight:500;">Disclaimer:</strong> Research tool only — not investment advice. Always combine with LVMH/peer earnings and professional financial analysis.</div></div>
+    </div>
+    <div style="font-size:9.5px;color:var(--text-light);border-top:1px solid var(--border);padding-top:10px;line-height:1.6;">
+      Resale data auto-refreshed weekly (Mondays, 3am Lima time) via Apify + GitHub Actions · US: Rebag · EU: Vestiaire Collective · China: Xianyu/Goofish (auto) + ZZER 只二 (manual, authenticated; history begins Oct 26, 2026) · History begins Sep 10, 2026 · MSRP reference: msrp_reference.json in luxury-resale-tracker repo, manually maintained.
+    </div>
+  </div>
+
+</div>
 
 <script>
-const BAG_BRANDS = ['Hermès','Louis Vuitton','Dior','Gucci','Saint Laurent'];
-const WATCH_BRANDS = ['Rolex','Cartier','Hublot','Piaget'];
-const COLORS = {
-  'Hermès':'#d4af37','Louis Vuitton':'#8b6f47','Dior':'#c0c0c0','Gucci':'#4ade80','Saint Laurent':'#f87171',
-  'Rolex':'#22d3ee','Cartier':'#f59e0b','Hublot':'#a78bfa','Piaget':'#ec4899'
-};
+const C={luxury:'#2e9e6b',hermes:'#e8a020',lv:'#5b9bd5',cartier:'#c0392b',gucci:'#6dba6d',dior:'#7b68ae'};
 
-function fmtPct(v){ return v==null?'—':(v*100).toFixed(1)+'%'; }
-function fmtDelta(a,b){
-  if(b==null) return '<span class="delta-flat">—</span>';
-  const d=(a-b)*100;
-  if(Math.abs(d)<0.05) return '<span class="delta-flat">→ 0.0pp</span>';
-  return '<span class="'+(d>0?'delta-up':'delta-down')+'">'+(d>0?'▲':'▼')+' '+Math.abs(d).toFixed(1)+'pp</span>';
+// ── HEADER DATE BADGE ─────────────────────────────────────────────────────────
+const HEADER_DATES = { wechat:'Dec 27, 2026', nbs:'3Q26 GDP · Nov 2026 retail', resale:null };
+function updateHeaderBadge(){
+  const badge=document.getElementById('headerDateBadge');
+  if(!badge)return;
+  const r=HEADER_DATES.resale||'auto-weekly';
+  badge.textContent=`WeChat: ${HEADER_DATES.wechat} · NBS: ${HEADER_DATES.nbs} · Resale: ${r}`;
 }
 
-function renderChart(id, history, brands){
-  const allDates = new Set();
-  brands.forEach(b => (history[b]||[]).forEach(p => allDates.add(p.date)));
-  const dates = Array.from(allDates).sort();
-  const datasets = brands.map(b => {
-    const arr = history[b] || [];
-    const map = Object.fromEntries(arr.map(p => [p.date, p]));
-    const data = dates.map(d => {
-      const p = map[d];
-      return p ? {x:d, y:p.weighted_vr*100, n:p.n_bags||p.n_watches, fb:!!p.fallback} : {x:d, y:null};
+// ── MACRO DATA ────────────────────────────────────────────────────────────────
+const gdpLabels=['Q1 2026','Q2 2026','Q3 2026','2026E','2027E'];const gdpEstIdx=[3,4];
+const gdpChina=[5.0,4.3,4.5,4.6,4.4];const gdpEuro=[0.5,1.0,1.3,1.1,1.2];const gdpUSA=[2.1,1.5,2.1,2.4,2.3]; // FY2026E / FY2027E forecasts (updated Dec 2026)
+const retailLabels=['Ene-26','Feb-26*','Mar-26','Abr-26','May-26','Jun-26','Jul-26','Ago-26','Sep-26','Oct-26','Nov-26'];
+const retailChina=[2.8,2.25,1.7,0.2,-0.6,1.0,0.6,0.40,1.1,0.4,0.5];const retailChinaInterpIdx=1;
+const retailEuro=[2.2,1.3,2.4,1.2,2.0,1.4,0.4,1.4,0.2,0.1,null];const retailUSA=[3.2,3.7,4.0,4.9,6.5,6.7,5.0,6.0,6.3,6.9,6.2];
+const confLabels=['Ene-26','Feb-26','Mar-26','Abr-26','May-26','Jun-26','Jul-26','Ago-26','Sep-26','Oct-26','Nov-26'];
+const confChina=[90.6,91.6,90.0,89.0,89.9,89.4,89.2,89.5,89.0,null,null];
+const confEuro=[-12.5,-12.4,-16.5,-20.6,-18.2,-16.4,-14.9,-15.0,-16.7,-19.0,-18.0];
+const confUSA=[56.4,56.6,53.3,44.8,44.8,49.5,55.2,51.7,48.1,48.0,51.5];
+const tooltipNBS={backgroundColor:'#0d1b2e',borderColor:'#d0d5dd',borderWidth:1,titleColor:'#a8cceb',bodyColor:'#c9e0f4'};
+const scalesNBS={x:{grid:{color:'rgba(46,109,164,0.1)'},ticks:{color:'#667085',font:{size:9}}},y:{grid:{color:'rgba(46,109,164,0.18)'},ticks:{color:'#667085',font:{size:10}}}};
+const REG={china:'#4a90c4',euro:'#2ecc71',usa:'#d4a84b'};
+const legendNBS={display:true,position:'bottom',labels:{color:'#667085',font:{size:9},boxWidth:10,padding:8}};
+function makeForecastDs(label,data,color,estIdx){const isE=i=>estIdx.includes(i);return{label,data,borderColor:color,backgroundColor:color+'22',borderWidth:2,tension:0.25,fill:false,pointRadius:data.map((_,i)=>isE(i)?6:3),pointHoverRadius:6,pointBackgroundColor:data.map((_,i)=>isE(i)?'transparent':color),pointBorderColor:color,pointBorderWidth:data.map((_,i)=>isE(i)?2:0),spanGaps:true,segment:{borderDash:ctx=>isE(ctx.p1DataIndex)?[6,4]:undefined}};}
+new Chart(document.getElementById('gdpChart'),{type:'line',data:{labels:gdpLabels,datasets:[makeForecastDs('China',gdpChina,REG.china,gdpEstIdx),makeForecastDs('Euro Zone',gdpEuro,REG.euro,gdpEstIdx),makeForecastDs('USA',gdpUSA,REG.usa,gdpEstIdx)]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:legendNBS,tooltip:{...tooltipNBS,callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}%${gdpEstIdx.includes(ctx.dataIndex)?' ('+gdpLabels[ctx.dataIndex]+' forecast)':''}`}}},scales:{...scalesNBS,y:{...scalesNBS.y,ticks:{...scalesNBS.y.ticks,callback:v=>+(v).toFixed(2)+'%'}}}}});
+new Chart(document.getElementById('retailChart'),{type:'line',data:{labels:retailLabels,datasets:[{label:'China',data:retailChina,borderColor:REG.china,backgroundColor:REG.china+'22',borderWidth:2,tension:0.3,fill:false,pointRadius:retailChina.map((_,i)=>i===retailChinaInterpIdx?6:3),pointHoverRadius:6,pointBackgroundColor:retailChina.map((_,i)=>i===retailChinaInterpIdx?'transparent':REG.china),pointBorderColor:REG.china,pointBorderWidth:retailChina.map((_,i)=>i===retailChinaInterpIdx?2:0),segment:{borderDash:ctx=>[ctx.p0DataIndex,ctx.p1DataIndex].includes(retailChinaInterpIdx)?[6,4]:undefined}},{label:'Euro Zone',data:retailEuro,borderColor:REG.euro,backgroundColor:REG.euro+'22',borderWidth:2,pointRadius:3,pointHoverRadius:5,tension:0.3,fill:false},{label:'USA',data:retailUSA,borderColor:REG.usa,backgroundColor:REG.usa+'22',borderWidth:2,pointRadius:3,pointHoverRadius:5,tension:0.3,fill:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:legendNBS,tooltip:{...tooltipNBS,callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}% YoY${ctx.datasetIndex===0&&ctx.dataIndex===retailChinaInterpIdx?' (interpolated)':''}`}}},scales:{...scalesNBS,y:{...scalesNBS.y,ticks:{...scalesNBS.y.ticks,callback:v=>+(v).toFixed(2)+'%'}}}}});
+// ── HOUSING DATA ─────────────────────────────────────────────────────────────
+const HOUSING_DATES = ["2019-01", "2019-02", "2019-03", "2019-04", "2019-05", "2019-06", "2019-07", "2019-08", "2019-09", "2019-10", "2019-11", "2019-12", "2020-01", "2020-02", "2020-03", "2020-04", "2020-05", "2020-06", "2020-07", "2020-08", "2020-09", "2020-10", "2020-11", "2020-12", "2021-01", "2021-02", "2021-03", "2021-04", "2021-05", "2021-06", "2021-07", "2021-08", "2021-09", "2021-10", "2021-11", "2021-12", "2022-01", "2022-02", "2022-03", "2022-04", "2022-05", "2022-06", "2022-07", "2022-08", "2022-09", "2022-10", "2022-11", "2022-12", "2023-01", "2023-02", "2023-03", "2023-04", "2023-05", "2023-06", "2023-07", "2023-08", "2023-09", "2023-10", "2023-11", "2023-12", "2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12", "2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10"];
+const HOUSING_CITY_DATA = {"<90m2": {"Beijing": [-0.6, 0.2, 0.9, 1.4, 1, 0.3, -0.3, -0.6, -1.2, -1.7, -1.6, -0.9, -0.8, -1.4, -1.7, -0.9, 0.9, 1.8, 1.7, 2.4, 3.8, 4.7, 5.4, 5.3, 6.5, 8.5, 9.6, 9.6, 8.9, 9.8, 10.7, 10.6, 9.6, 8.4, 8, 8.9, 7.9, 7, 6.9, 6.2, 4.7, 3.8, 3.4, 3.5, 4.3, 5.1, 4.8, 3.1, 3.9, 4.3, 3.7, 3, 2.6, 1.2, 0.2, 0.6, 1.1, -0.4, -2, -3.2, -4.8, -7, -8, -10.1, -10.7, -9.6, -9, -10.5, -12.3, -9.6, -6.4, -4.5, -4, -3, -2.2, -0.6, -0.2, -1.7, -2.8, -3.2, -2.9, -5.3, -7.9, -10, -9.9, -9.4, -8.9, -7.9, -7.2, -6.1, -5.2, -3.9, -3.1, -2.1], "Shanghai": [-3.3, -3.8, -2.6, -1.7, -1, -0.9, -0.1, 0.1, 0.9, 1.4, 1.5, 1.5, 1.4, 2.3, 1.6, 1.8, 2, 2.7, 2.6, 3.5, 3.8, 4.8, 5.2, 6.2, 8, 9.2, 10.6, 10.5, 10.7, 10.6, 11, 9.8, 8.1, 6.8, 6.6, 6, 5.1, 4.3, 3.7, 2.8, 2, 1.7, 2, 2.4, 3.7, 3.5, 3, 2.3, 2.1, 2.3, 2.5, 2.1, 1.2, 0, -1.6, -2.3, -2, -2.6, -3.9, -4.5, -5.5, -6.7, -7.7, -8.1, -9.1, -7.3, -6.9, -7, -9.3, -8, -6.1, -3.9, -3.1, -2.8, -2.4, -1.5, -0.6, -2, -2.5, -3, -2.4, -3.6, -4.6, -6.3, -7.2, -6.6, -6.3, -5.6, -4, -2.9, -1.7, -0.4, 1.4, 2.8], "Shenzhen": [1.8, 2.1, 1.7, 2.3, 2, 1.6, 2.1, 0.8, 2.4, 11.7, 6.6, 8.8, 10.2, 9.7, 10.5, 11.1, 12.7, 15.1, 16, 17.5, 17.4, 17, 16.1, 15.8, 16.6, 17.6, 16.2, 14.3, 12.1, 9.9, 7.4, 5.3, 3.4, 2.3, 2.8, 0.3, -1.9, -2.9, -3.5, -2.6, -2.7, -4.1, -3.7, -3.8, -3.5, -3.2, -3.6, -3.6, -2.8, -2.3, -1.4, -1.7, -1.9, -1.1, -1.9, -1.6, -1.4, -1.7, -2.7, -3.2, -5.4, -6.1, -7.7, -8.6, -9.1, -9.3, -9.3, -10.7, -11.9, -11.1, -9.1, -8.4, -6.5, -5.8, -4.2, -3.9, -3.4, -3.1, -3, -2, -1.7, -3.1, -4.7, -5.2, -6.3, -7, -6.8, -6.3, -5.6, -4.8, -3.9, -2.8, -1.7, -0.8], "Guangzhou": [0.7, 0.3, -0.3, -1.3, -2.2, -2.2, -2.1, -2.7, -3.4, -0.5, -3.1, -2.6, -2, -2.2, -1.9, -1.5, -0.7, 0.4, 2, 3.6, 4.3, 5, 6, 6.9, 8.4, 10, 11.6, 12.7, 13.1, 12.7, 11, 9.8, 9.1, 7.8, 5.6, 5.8, 4.6, 4.3, 3.3, 2.3, 1.1, 0.7, 0.3, -0.3, -0.6, -0.4, -0.7, -0.8, -0.9, -0.8, -0.9, -0.7, -0.8, -1.1, -2.2, -3.1, -3.4, -3.9, -3.8, -5.1, -6.2, -7.8, -8.6, -10.4, -11.8, -12.8, -12.4, -12, -12.5, -11.9, -12, -10.9, -9.9, -9.2, -8.5, -7.2, -6.3, -5, -6.1, -6.6, -6.2, -6.4, -7.1, -7.7, -8.2, -8.7, -8.5, -8.2, -7.3, -6.6, -5.1, -3.8, -2.8, -1.7], "Tier-1 Avg": [-0.35, -0.3, -0.08, 0.17, -0.05, -0.3, -0.1, -0.6, -0.32, 2.72, 0.85, 1.7, 2.2, 2.1, 2.12, 2.62, 3.72, 5.0, 5.58, 6.75, 7.32, 7.88, 8.18, 8.55, 9.88, 11.32, 12.0, 11.78, 11.2, 10.75, 10.03, 8.88, 7.55, 6.33, 5.75, 5.25, 3.92, 3.18, 2.6, 2.17, 1.27, 0.53, 0.5, 0.45, 0.97, 1.25, 0.88, 0.25, 0.58, 0.88, 0.98, 0.67, 0.28, -0.25, -1.38, -1.6, -1.42, -2.15, -3.1, -4.0, -5.47, -6.9, -8.0, -9.3, -10.18, -9.75, -9.4, -10.05, -11.5, -10.15, -8.4, -6.92, -5.88, -5.2, -4.33, -3.3, -2.62, -2.95, -3.6, -3.7, -3.3, -4.6, -6.08, -7.3, -7.9, -7.92, -7.62, -7.0, -6.02, -5.1, -3.98, -2.73, -1.55, -0.45]}, "90-144m2": {"Beijing": [-2.1, -1.5, -1, -0.4, -1, -0.5, -0.9, -1.4, -1.2, -1.1, -0.8, 0.1, 0.9, 0.4, 0, 0.3, 2.3, 2.8, 2.8, 4.1, 4.3, 5.1, 6.1, 5.9, 6.1, 7.8, 9.6, 9.7, 9.1, 9.6, 10.5, 10.2, 9.9, 9.2, 8.4, 8.3, 7.9, 7.5, 7.2, 6.6, 5.7, 4.7, 4.2, 4.1, 4.8, 4.9, 5, 4, 4.1, 3.8, 3.6, 3.4, 2.8, 1.4, 0.8, 0.5, 0.9, -0.3, -1.1, -0.9, -2.1, -3.6, -5.2, -6.4, -6.8, -6, -5.8, -6.7, -8.9, -7.3, -6.1, -5, -4, -3, -2, -1.4, -1.4, -2.2, -3.2, -3.2, -2.8, -4.3, -6.2, -7.7, -8.3, -8.2, -8.3, -7.7, -6.5, -5.7, -4.5, -3.5, -2.2, -1.1], "Shanghai": [-2.9, -1.5, -0.8, -0.4, 0.3, 0.6, 0.8, 0.8, 1.3, 1.5, 1.5, 1.9, 2.5, 1.9, 2.5, 3.9, 4.2, 4.2, 4.1, 4.6, 5.3, 5.5, 5.9, 6.5, 7.5, 8.8, 9.2, 8.3, 8.6, 9.7, 9.7, 9.6, 7.9, 7.4, 6.8, 7.1, 6.4, 6, 5.1, 4.4, 3.6, 2.9, 2.9, 3.3, 4.2, 4.2, 3.8, 2.8, 2.6, 2.4, 3, 3, 1.9, 0.1, -1, -1.8, -2, -2.3, -3.2, -3, -4, -5.6, -6.6, -7.2, -6.8, -5.4, -4.5, -5.2, -6, -5.2, -3.1, -2.6, -1.4, -1.4, -0.3, 0.4, 0.4, -0.6, -2, -1.9, -2.2, -3.4, -5, -5.9, -6.8, -6.1, -6.3, -5.4, -4.3, -3.4, -2.5, -1.4, -0.1, 1.4], "Shenzhen": [4.9, 3.1, 3.3, 4, 2.6, 2.2, 1.2, 0.8, 1.7, 4, 4.2, 5, 6, 6.7, 8.3, 9.3, 11.7, 14.1, 14.3, 15.4, 15.5, 15.7, 14.6, 13.7, 14.6, 15.1, 13.6, 12.1, 10, 7.4, 6.8, 5.5, 3.6, 2.6, 3.3, 1.2, -1, -2.1, -3.4, -3.4, -2.7, -2.6, -3.2, -3.4, -3.2, -3.8, -3.7, -3.9, -3, -2.1, -1.5, -1.2, -1.6, -1.7, -1.9, -1.7, -1.2, -1.4, -2.6, -3.3, -5.3, -6.9, -7.6, -8.9, -9.7, -10, -10.5, -10.6, -11.7, -10.1, -8.8, -7.3, -5.5, -4.6, -3.9, -3.3, -2.9, -2.5, -2.1, -2.4, -2.1, -3.9, -4.9, -5.7, -6.5, -7, -6.9, -6.4, -5, -4, -2.5, -1.9, -0.8, 0.2], "Guangzhou": [3.2, 2.6, 2.1, 1.4, -0.2, -0.9, -0.7, -1, -1.4, 3, -1, -0.7, 0.1, 0.5, 0.6, 0.8, 1.2, 1.9, 2.8, 4.5, 6, 6.9, 8, 8.5, 9.6, 10.2, 12, 13.6, 14.2, 13.8, 13.1, 11.7, 10, 8.3, 6.4, 5.6, 3.2, 2.9, 1.9, 1.6, 1.5, 1.4, 0.7, 0.3, 0.1, 0, 0, -0.2, -0.3, -0.7, -0.8, -1.2, -1.8, -2.9, -4, -3.9, -4, -3.7, -5, -5.4, -6.1, -7.3, -8.6, -10.2, -11.2, -12.3, -12.6, -13, -13.4, -13.3, -12.1, -11.2, -10.4, -9.9, -9.1, -8, -7.2, -5.1, -6, -6.1, -5.7, -6.3, -7.1, -7.9, -8.3, -8, -7.7, -7.4, -6.9, -5.4, -3.9, -3.5, -2.6, -1.6], "Tier-1 Avg": [0.78, 0.68, 0.9, 1.15, 0.43, 0.35, 0.1, -0.2, 0.1, 1.85, 0.98, 1.57, 2.38, 2.38, 2.85, 3.58, 4.85, 5.75, 6.0, 7.15, 7.78, 8.3, 8.65, 8.65, 9.45, 10.47, 11.1, 10.93, 10.47, 10.12, 10.03, 9.25, 7.85, 6.88, 6.22, 5.55, 4.12, 3.58, 2.7, 2.3, 2.02, 1.6, 1.15, 1.07, 1.47, 1.33, 1.28, 0.67, 0.85, 0.85, 1.07, 1.0, 0.32, -0.78, -1.52, -1.73, -1.57, -1.93, -2.98, -3.15, -4.38, -5.85, -7.0, -8.18, -8.62, -8.43, -8.35, -8.88, -10.0, -8.97, -7.53, -6.52, -5.33, -4.72, -3.82, -3.08, -2.77, -2.6, -3.33, -3.4, -3.2, -4.47, -5.8, -6.8, -7.48, -7.32, -7.3, -6.73, -5.67, -4.62, -3.35, -2.58, -1.43, -0.28]}, ">144m2": {"Beijing": [-2.1, -1.6, -1.1, 0, 0.3, 0.9, -0.6, -0.8, -0.9, -1.7, -1.3, -0.2, 0.4, 0.7, 0.6, 0.4, 2, 2.4, 4.1, 6.1, 6.5, 8.1, 9.6, 9.5, 9.5, 9.9, 11.1, 11.7, 10.8, 10.7, 10.8, 9.9, 9.8, 9.2, 8.1, 7.5, 8.2, 8.2, 7.9, 7.1, 6.1, 6, 5.6, 4.6, 5.1, 6, 6.4, 5.9, 5.6, 5.4, 4.5, 3.9, 3.5, 2.5, 1.4, 1.9, 1.7, 0.7, -0.5, -1.8, -3.7, -4, -4.4, -5.5, -6.1, -5.9, -4.9, -6.1, -7.7, -7.1, -5.9, -3.9, -2.9, -2.6, -1.9, -1.3, -0.8, -1.6, -2.5, -2.5, -2, -3.5, -4.7, -6.2, -6.6, -6.5, -6.9, -5.8, -5, -3.7, -2.9, -2.5, -1.5, -0.5], "Shanghai": [-1.5, -1, -0.6, -0.2, -1, -0.8, -0.1, -0.2, 0.5, -0.5, -0.3, -0.4, -0.4, -0.3, -0.3, 0.6, 2.1, 2.8, 3.6, 4.7, 4.9, 5.8, 5.7, 6.4, 6.3, 7.4, 8, 7.9, 7.5, 9.3, 9.5, 9.4, 8, 6.8, 6.4, 6.8, 6.7, 7.1, 6.3, 5.3, 5.1, 3.1, 2.6, 2.9, 3.9, 4.5, 4.3, 2.9, 2.4, 3, 3, 2.9, 2.5, 0.9, -0.6, -1.7, -1.5, -1.3, -1.6, -1.1, -2.9, -4.8, -5.5, -6, -6.5, -5, -3.8, -4, -5.8, -5.7, -5.1, -3.6, -1.8, -1.4, -1, 0.3, 0.7, -0.6, -2, -2.7, -2.6, -2.9, -3.7, -5.8, -5.9, -5.8, -5.8, -5.8, -4.9, -3.4, -2, -0.8, 0.9, 2], "Shenzhen": [5.6, 3.9, 4.9, 6.6, 5.7, 5.2, 5.8, 4.8, 6, 10.9, 9.3, 9.8, 10.1, 9.8, 9.9, 10.3, 11.1, 13.1, 13.5, 13.5, 12.7, 12.5, 11.8, 11.4, 11.7, 11.5, 10.6, 9.1, 8.5, 6.7, 5.7, 5.2, 4.2, 3.3, 4.2, 0.8, -0.7, -2.2, -2.1, -2.2, -2.2, -2.4, -3.3, -3.4, -3.8, -4.2, -3.8, -3.5, -2, -0.8, -0.7, -0.3, -0.4, -0.9, -0.3, -0.1, 0.4, 0.4, -1.2, -2.1, -4.2, -5.2, -5.8, -7.3, -8.8, -9.6, -10.6, -11.5, -12.5, -11.4, -9, -7.2, -5.8, -4.8, -4.4, -3.8, -3.3, -1.9, -1.2, -0.8, -0.6, -2.7, -5.1, -5.8, -6.8, -7.4, -7.4, -7, -5.9, -5.6, -4.8, -3.7, -2.2, -1.1], "Guangzhou": [4, 4.2, 1.5, 0.4, -1.2, -0.8, -0.9, -1.8, -2, 0.6, -3, -3.1, -2.7, -2.5, -1.5, -1, -0.2, 0.3, 1, 3, 3.9, 4.6, 5.6, 6.9, 7.2, 8.3, 9.8, 11.5, 12.7, 13.1, 12.9, 11.4, 10.3, 9.7, 7, 6.3, 5.2, 4.8, 3.4, 2.2, 1.2, 1.7, 1.2, 0.4, 0.3, -0.1, 0, -0.5, 0, -0.4, -0.6, -1, -1.6, -3, -3.9, -4.5, -4.6, -4.5, -4.2, -5.1, -5.8, -7.4, -8.3, -9.7, -11, -11.6, -11.7, -12.3, -12, -11.7, -11.5, -10.1, -9.5, -8.4, -8.1, -6.5, -6.3, -5.5, -6, -5.8, -6.1, -6.7, -7.4, -8, -8.5, -8.9, -8.2, -8.1, -7, -6.5, -5.4, -4.5, -3.8, -2.5], "Tier-1 Avg": [1.5, 1.38, 1.18, 1.7, 0.95, 1.12, 1.05, 0.5, 0.9, 2.33, 1.18, 1.53, 1.85, 1.93, 2.18, 2.58, 3.75, 4.65, 5.55, 6.83, 7.0, 7.75, 8.18, 8.55, 8.68, 9.28, 9.88, 10.05, 9.88, 9.95, 9.72, 8.97, 8.08, 7.25, 6.42, 5.35, 4.85, 4.47, 3.88, 3.1, 2.55, 2.1, 1.52, 1.12, 1.38, 1.55, 1.73, 1.2, 1.5, 1.8, 1.55, 1.38, 1.0, -0.12, -0.85, -1.1, -1.0, -1.18, -1.88, -2.52, -4.15, -5.35, -6.0, -7.12, -8.1, -8.03, -7.75, -8.47, -9.5, -8.97, -7.88, -6.2, -5.0, -4.3, -3.85, -2.83, -2.42, -2.4, -2.92, -2.95, -2.82, -3.95, -5.22, -6.45, -6.95, -7.15, -7.08, -6.68, -5.7, -4.8, -3.78, -2.88, -1.65, -0.53]}};
+const HOUSING_SEGMENTS = {
+  '<90m2':    { label: '<90m² — Mass Market / Aspirational', color: '#5b9bd5' },
+  '90-144m2': { label: '90–144m² — Upper Middle / Affluent',  color: '#e8a020' },
+  '>144m2':   { label: '>144m² — Luxury / HNWI Proxy',        color: '#2e9e6b' },
+};
+
+// ── LVMH ORGANIC GROWTH — actual quarterly series (LVMH filings, Asia ex. Japan), no interpolation ──────────
+// Each quarter's value is anchored at the LAST month of that quarter (Mar/Jun/Sep/Dec) within HOUSING_DATES,
+// and rendered as a narrow bar — never spread or interpolated across months.
+const LVMH_QUARTER_LABELS = ["1Q-19", "2Q-19", "3Q-19", "4Q-19", "1Q-20", "2Q-20", "3Q-20", "4Q-20", "1Q-21", "2Q-21", "3Q-21", "4Q-21", "1Q-22", "2Q-22", "3Q-22", "4Q-22", "1Q-23", "2Q-23", "3Q-23", "4Q-23", "1Q-24", "2Q-24", "3Q-24", "4Q-24", "1Q-25", "2Q-25", "3Q-25", "4Q-25", "1Q-26", "2Q-26", "3Q-26"];
+const LVMH_QUARTER_IDXS = [2, 5, 8, 11, 14, 17, 20, 23, 26, 29, 32, 35, 38, 41, 44, 47, 50, 53, 56, 59, 62, 65, 68, 71, 74, 77, 80, 83, 86, 89, 92];
+const LVMH_QUARTER_VALS = [17.0, 18.0, 12.0, 11.0, -32.0, -13.0, 13.0, 21.0, 86.0, 55.0, 12.0, 16.0, 8.0, -8.0, 6.0, -8.0, 14.0, 34.0, 11.0, 15.0, -6.0, -14.0, -16.0, -10.0, -6.0, 2.0, 1.0, -4.0, 7.0, 4.0, -5.0];
+const LVMH_QUARTERLY_BAR = [null, null, 17.0, null, null, 18.0, null, null, 12.0, null, null, 11.0, null, null, -32.0, null, null, -13.0, null, null, 13.0, null, null, 21.0, null, null, 86.0, null, null, 55.0, null, null, 12.0, null, null, 16.0, null, null, 8.0, null, null, -8.0, null, null, 6.0, null, null, -8.0, null, null, 14.0, null, null, 34.0, null, null, 11.0, null, null, 15.0, null, null, -6.0, null, null, -14.0, null, null, -16.0, null, null, -10.0, null, null, -6.0, null, null, 2.0, null, null, 1.0, null, null, -4.0, null, null, 7.0, null, null, 4.0, null, null, -5.0, null];
+// Lookup: HOUSING_DATES index -> quarter label, for tooltips
+const LVMH_QUARTER_BY_IDX = {};
+LVMH_QUARTER_IDXS.forEach((idx,i) => { LVMH_QUARTER_BY_IDX[idx] = LVMH_QUARTER_LABELS[i]; });
+
+
+let housingChartInstance = null;
+let housingStartIdx = 0;
+
+function getHousingLabels(startIdx) {
+  const dates = HOUSING_DATES.slice(startIdx);
+  const totalMonths = dates.length;
+  const labels = new Array(totalMonths).fill('');
+  // Always show first and last
+  labels[0] = formatHousingDate(dates[0]);
+  labels[totalMonths - 1] = formatHousingDate(dates[totalMonths - 1]);
+  // For long periods: show Dec of each year
+  if (totalMonths > 24) {
+    dates.forEach((d, i) => {
+      if (d.endsWith('-12')) labels[i] = formatHousingDate(d);
     });
+    labels[0] = formatHousingDate(dates[0]);
+    labels[totalMonths - 1] = formatHousingDate(dates[totalMonths - 1]);
+  } else if (totalMonths > 12) {
+    // Show every 3 months
+    dates.forEach((d, i) => {
+      const m = parseInt(d.split('-')[1]);
+      if (m % 3 === 1) labels[i] = formatHousingDate(d);
+    });
+    labels[0] = formatHousingDate(dates[0]);
+    labels[totalMonths - 1] = formatHousingDate(dates[totalMonths - 1]);
+  } else {
+    // Show every month
+    dates.forEach((d, i) => { labels[i] = formatHousingDate(d); });
+  }
+  return labels;
+}
+
+function formatHousingDate(d) {
+  const [y, m] = d.split('-');
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return months[parseInt(m)-1] + '-' + y.slice(2);
+}
+
+function getYearBoundaries(startIdx) {
+  // Positions (relative to the visible slice) where a boundary should be drawn BETWEEN
+  // December (prior year) and January (this year) — i.e. precisely at year-end.
+  const dates = HOUSING_DATES.slice(startIdx);
+  const boundaries = [];
+  dates.forEach((d, i) => {
+    if (d.endsWith('-01') && i > 0) boundaries.push(i);
+  });
+  return boundaries;
+}
+
+function getQuarterBoundaries(startIdx) {
+  // Positions where a new quarter begins (Apr/Jul/Oct) — year-end (Jan) is handled separately
+  // by getYearBoundaries with a stronger line, so it is excluded here to avoid double-drawing.
+  const dates = HOUSING_DATES.slice(startIdx);
+  const boundaries = [];
+  dates.forEach((d, i) => {
+    const m = parseInt(d.split('-')[1], 10);
+    if (i > 0 && (m === 4 || m === 7 || m === 10)) boundaries.push(i);
+  });
+  return boundaries;
+}
+
+// Draws dashed vertical lines precisely AT quarter/year boundaries — i.e. at the midpoint
+// between the last month of a quarter/year and the first month of the next one, not on top
+// of either month's own tick/bar — plus small labels along the top edge.
+function makeBoundaryPlugin(startIdx, yearBounds, quarterBounds) {
+  return {
+    id: 'qyBoundaries',
+    afterDraw(chart) {
+      const { ctx, chartArea, scales: { x } } = chart;
+      if (!x || typeof x.getPixelForTick !== 'function') return;
+      ctx.save();
+      function drawAt(pos, opts) {
+        if (pos < 1) return;
+        const xPrev = x.getPixelForTick(pos - 1);
+        const xNext = x.getPixelForTick(pos);
+        if (xPrev == null || xNext == null) return;
+        const px = (xPrev + xNext) / 2;
+        ctx.beginPath();
+        ctx.setLineDash(opts.dash);
+        ctx.lineWidth = opts.width;
+        ctx.strokeStyle = opts.color;
+        ctx.moveTo(px, chartArea.top);
+        ctx.lineTo(px, chartArea.bottom);
+        ctx.stroke();
+        if (opts.label) {
+          ctx.setLineDash([]);
+          ctx.font = opts.font;
+          ctx.fillStyle = opts.textColor;
+          ctx.textAlign = 'left';
+          ctx.fillText(opts.label, px + 3, chartArea.top + 12);
+        }
+      }
+      quarterBounds.forEach(pos => {
+        const d = HOUSING_DATES[startIdx + pos];
+        const qNum = Math.ceil(parseInt(d.split('-')[1], 10) / 3);
+        drawAt(pos, { dash: [3,3], width: 1, color: 'rgba(0,0,0,0.14)' });
+      });
+      yearBounds.forEach(pos => {
+        const yr = HOUSING_DATES[startIdx + pos].slice(0, 4);
+        drawAt(pos, {
+          dash: [5,3], width: 1.4, color: 'rgba(0,0,0,0.38)',
+          font: 'bold 11px "Segoe UI", sans-serif', textColor: '#475467', label: yr,
+        });
+      });
+      ctx.restore();
+    }
+  };
+}
+
+function niceAlignedAxes(rA, rB) {
+  const pick = (raw, cands) => cands.find(c => raw <= c) || cands[cands.length - 1];
+  const spanA = Math.max(rA.max, 0) - Math.min(rA.min, 0), spanB = Math.max(rB.max, 0) - Math.min(rB.min, 0);
+  const stepA = pick(spanA / 6, [0.5, 1, 2, 2.5, 5, 10, 20]);
+  const stepB = pick(spanB / 6, [5, 10, 20, 25, 50, 100]);
+  const head = 1.04; // small headroom so extreme points don't sit on the frame
+  const nPos = Math.max(1, Math.ceil(Math.max(rA.max, 0) * head / stepA), Math.ceil(Math.max(rB.max, 0) * head / stepB));
+  const nNeg = Math.max(1, Math.ceil(-Math.min(rA.min, 0) * head / stepA), Math.ceil(-Math.min(rB.min, 0) * head / stepB));
+  return { a: { min: -nNeg * stepA, max: nPos * stepA, step: stepA }, b: { min: -nNeg * stepB, max: nPos * stepB, step: stepB } };
+}
+
+// Pads a raw [dataMin, dataMax] range so it includes zero plus breathing room.
+function padRangeToZero(dataMin, dataMax, paddingFrac) {
+  let max = Math.max(dataMax, 0), min = Math.min(dataMin, 0);
+  if (max === 0 && min === 0) { max = 5; min = -5; }
+  const pad = (max - min) * paddingFrac;
+  return { min: min - pad, max: max + pad };
+}
+
+// Given two zero-including ranges, expands whichever needs it so BOTH axes place zero at the
+// same fractional height (max/(max-min)) — i.e. a coherent, non-misleading dual-axis zero line.
+// Only ever expands (never clips data); picks whichever shared fraction requires least padding.
+function alignZeroAxes(rangeA, rangeB) {
+  function frac(r) { const span = r.max - r.min; return span > 0 ? r.max / span : 0.5; }
+  function finalizeAt(F, r) {
+    F = Math.min(Math.max(F, 0.05), 0.95);
+    const max = Math.max(r.max, -r.min * F / (1 - F));
+    const min = -max * (1 - F) / F;
+    return { min, max };
+  }
+  function expansionCost(F) {
+    const a = finalizeAt(F, rangeA), b = finalizeAt(F, rangeB);
+    return (a.max - rangeA.max) + (rangeA.min - a.min) + (b.max - rangeB.max) + (rangeB.min - b.min);
+  }
+  const fA = frac(rangeA), fB = frac(rangeB);
+  const bestF = expansionCost(fA) <= expansionCost(fB) ? fA : fB;
+  return { a: finalizeAt(bestF, rangeA), b: finalizeAt(bestF, rangeB) };
+}
+
+function renderHousingChart() {
+  const city = document.getElementById('housingCitySelector')?.value || 'Tier-1 Avg';
+  const startIdx = housingStartIdx;
+  const dates = HOUSING_DATES.slice(startIdx);
+  const labels = getHousingLabels(startIdx);
+
+  // LVMH Asia ex. Japan organic growth — actual quarterly figures from filings, rendered as
+  // narrow bars anchored at the LAST month of each quarter. No interpolation anywhere.
+  const lvmhBarRaw = LVMH_QUARTERLY_BAR.slice(startIdx);
+  // Axis break (think-cell style): one-off outliers above LVMH_BREAK_AT (1Q21 +86%, COVID base effect vs 1Q20 -32%)
+  // are excluded from the axis range, drawn to the top of the axis with a break mark, and labelled with their real value.
+  const LVMH_BREAK_AT = 60;
+  const brokenIdx = lvmhBarRaw.map((v, i) => (v != null && v > LVMH_BREAK_AT ? i : -1)).filter(i => i >= 0);
+  let lvmhBarSlice = lvmhBarRaw.map(v => (v != null && v > LVMH_BREAK_AT ? null : v));
+
+  const lvmhDataset = {
+    type: 'bar',
+    label: 'LVMH Asia ex Japan Organic Growth — quarterly (actual, LVMH filings)',
+    data: lvmhBarSlice,
+    yAxisID: 'yLVMH',
+    backgroundColor: 'rgba(110,110,120,0.55)',
+    borderColor: 'rgba(80,80,90,0.85)',
+    borderWidth: 1,
+    borderRadius: 2,
+    barThickness: 11,
+    maxBarThickness: 14,
+    order: 10,  // drawn behind the housing lines
+  };
+
+  const housingDatasets = Object.entries(HOUSING_SEGMENTS).map(([key, seg]) => {
+    const vals = HOUSING_CITY_DATA[key][city].slice(startIdx).map(v => v !== null ? +(v).toFixed(2) : null);
     return {
-      label: b, data, borderColor: COLORS[b], backgroundColor: COLORS[b]+'33',
-      borderWidth:2, pointRadius: arr.length<=5?6:3, pointHoverRadius:10, tension:0.25, spanGaps:true
+      type: 'line',
+      label: seg.label,
+      data: vals,
+      borderColor: seg.color,
+      backgroundColor: seg.color + '15',
+      borderWidth: 2.5,
+      pointRadius: dates.length <= 24 ? 3 : 0,
+      pointHoverRadius: 5,
+      tension: 0.3,
+      fill: false,
+      spanGaps: true,
+      yAxisID: 'yHousing',
+      order: 1,
     };
   });
-  new Chart(document.getElementById(id).getContext('2d'), {
-    type:'line', data:{labels:dates, datasets},
-    options:{
-      responsive:true, maintainAspectRatio:false,
-      plugins:{
-        legend:{position:'bottom', labels:{color:'#e8ecf4', font:{size:11}, usePointStyle:true}},
-        tooltip:{callbacks:{label:(i)=>{const p=i.raw; if(p.y==null) return i.dataset.label+': no data'; return i.dataset.label+': '+p.y.toFixed(2)+'%'+(p.n?' · n='+p.n:'')+(p.fb?' · fb':'');}}}
+
+  const datasets = [lvmhDataset, ...housingDatasets];
+
+  // Zero-aligned dual axis: compute each axis's own data-driven range (padded, incl. zero),
+  // then expand whichever side needs it so both axes share one zero line — never independently
+  // scaled in a way that would make a small housing move look as large as a big LVMH swing.
+  const hValsRaw = housingDatasets.flatMap(ds => ds.data.filter(v => v != null));
+  const lValsRaw = lvmhBarSlice.filter(v => v != null);
+  const housingRangeRaw = hValsRaw.length ? { min: Math.min(...hValsRaw), max: Math.max(...hValsRaw) } : { min: -5, max: 5 };
+  const lvmhRangeRaw    = lValsRaw.length ? { min: Math.min(...lValsRaw), max: Math.max(...lValsRaw) } : { min: -10, max: 10 };
+  // Round, zero-aligned dual axis: each side gets a "nice" step (e.g. 5% housing / 20% LVMH) and
+  // both sides share the same number of steps above and below zero, so gridlines line up on round values.
+  const { a: housingAxis, b: lvmhAxis } = niceAlignedAxes(housingRangeRaw, lvmhRangeRaw);
+  // Broken bars run up to just below the top of the (now tighter) axis.
+  lvmhBarSlice = lvmhBarRaw.map((v, i) => (brokenIdx.includes(i) ? lvmhAxis.max * 0.97 : lvmhBarSlice[i]));
+  lvmhDataset.data = lvmhBarSlice;
+
+  // Quarter + year boundary lines, drawn precisely between months (not on top of a tick).
+  const yearBounds = getYearBoundaries(startIdx);
+  const quarterBounds = getQuarterBoundaries(startIdx);
+
+  const ctx = document.getElementById('housingChart');
+  if (housingChartInstance) housingChartInstance.destroy();
+
+  housingChartInstance = new Chart(ctx, {
+    type: 'bar',
+    data: { labels, datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      layout: { padding: { top: 16 } },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#ffffff',
+          borderColor: '#d0d5dd',
+          borderWidth: 1,
+          padding: 10,
+          titleColor: '#1a1a2e',
+          bodyColor: '#344054',
+          callbacks: {
+            title: items => formatHousingDate(HOUSING_DATES[startIdx + items[0].dataIndex]),
+            label: ctx => {
+              const isLVMH = ctx.dataset.yAxisID === 'yLVMH';
+              const v = isLVMH ? lvmhBarRaw[ctx.dataIndex] : ctx.parsed.y;
+              if (v == null) return null;
+              if (isLVMH) {
+                const q = LVMH_QUARTER_BY_IDX[startIdx + ctx.dataIndex];
+                return ` LVMH Asia ex Japan (${q}, actual): ${v >= 0 ? '+' : ''}${v.toFixed(1)}%${brokenIdx.includes(ctx.dataIndex) ? ' — bar truncated (axis break)' : ''}`;
+              }
+              return ` ${ctx.dataset.label.split('—')[0].trim()}: ${v >= 0 ? '+' : ''}${v.toFixed(1)}%`;
+            },
+          }
+        }
       },
-      scales:{
-        x:{ticks:{color:'#8a9bb8',font:{size:10}}, grid:{color:'rgba(42,65,98,0.3)'}},
-        y:{ticks:{color:'#8a9bb8',font:{size:10},callback:v=>v.toFixed(0)+'%'}, grid:{color:'rgba(42,65,98,0.3)'}}
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { color: '#475467', font: { size: 11 }, maxRotation: 0, minRotation: 0, autoSkip: false }
+        },
+        yHousing: {
+          position: 'left',
+          grid: { color: 'rgba(0,0,0,0.06)' },
+          min: housingAxis.min,
+          max: housingAxis.max,
+          ticks: { color: '#344054', font: { size: 11 }, stepSize: housingAxis.step, callback: v => (v > 0 ? '+' : '') + (housingAxis.step < 1 ? v.toFixed(1) : v.toFixed(0)) + '%' },
+          title: { display: true, text: 'Housing price YoY (%) — lines', color: '#344054', font: { size: 11, weight: '600' } }
+        },
+        yLVMH: {
+          position: 'right',
+          grid: { drawOnChartArea: false },
+          min: lvmhAxis.min,
+          max: lvmhAxis.max,
+          ticks: { color: '#6e6e78', font: { size: 11 }, stepSize: lvmhAxis.step, callback: v => (v > 0 ? '+' : '') + v.toFixed(0) + '%' },
+          title: { display: true, text: 'LVMH Asia ex-Japan organic growth (%) — grey bars', color: '#6e6e78', font: { size: 11, weight: '600' } }
+        }
+      }
+    },
+    plugins: [
+      // Emphasised zero line: one solid, darker horizontal line from axis to axis at y = 0.
+      // Both Y axes are zero-aligned (alignZeroAxes), so this single line is the zero of both scales.
+      {
+        id: 'housingZeroLine',
+        beforeDatasetsDraw(chart) {
+          const sc = chart.scales.yHousing;
+          if (!sc) return;
+          const y = sc.getPixelForValue(0);
+          const { left, right, top, bottom } = chart.chartArea;
+          if (y < top - 0.5 || y > bottom + 0.5) return;
+          const c = chart.ctx;
+          c.save();
+          c.strokeStyle = '#1b3a5c';
+          c.lineWidth = 1.75;
+          c.setLineDash([]);
+          c.beginPath();
+          c.moveTo(left, y);
+          c.lineTo(right, y);
+          c.stroke();
+          c.restore();
+        }
+      },
+      makeBoundaryPlugin(startIdx, yearBounds, quarterBounds),
+      {
+        id: 'lvmhAxisBreak',
+        // Drawn right after the bars (dataset 0) and BEFORE the housing lines, so lines stay on top.
+        afterDatasetDraw(chart, args) {
+          if (!brokenIdx.length || args.index !== 0) return;
+          const meta = args.meta;
+          const sc = chart.scales.yLVMH;
+          const c = chart.ctx;
+          brokenIdx.forEach(i => {
+            const bar = meta.data[i];
+            if (!bar) return;
+            const { x, width } = bar.getProps(['x', 'width'], true);
+            const w = Math.max(width, 11) + 8;
+            const yb = sc.getPixelForValue(lvmhAxis.max * 0.4);   // break mark at ~40% of the bar height
+            c.save();
+            c.fillStyle = '#ffffff';
+            c.beginPath();
+            c.moveTo(x - w / 2, yb + 3); c.lineTo(x + w / 2, yb - 3);
+            c.lineTo(x + w / 2, yb + 3); c.lineTo(x - w / 2, yb + 9);
+            c.closePath(); c.fill();
+            c.strokeStyle = 'rgba(80,80,90,0.9)'; c.lineWidth = 1.2;
+            c.beginPath(); c.moveTo(x - w / 2, yb + 3); c.lineTo(x + w / 2, yb - 3); c.stroke();
+            c.beginPath(); c.moveTo(x - w / 2, yb + 9); c.lineTo(x + w / 2, yb + 3); c.stroke();
+            c.font = '700 11px Inter, "Segoe UI", sans-serif';
+            c.fillStyle = '#4a4a55'; c.textAlign = 'left'; c.textBaseline = 'middle';
+            c.fillText(`+${lvmhBarRaw[i].toFixed(0)}%`, x + width / 2 + 4, yb + 3);
+            c.restore();
+          });
+        }
+      }
+    ]
+  });
+
+  renderHousingNote(startIdx);
+}
+
+
+function renderHousingNote(startIdx) {
+  const city = document.getElementById('housingCitySelector')?.value || 'Tier-1 Avg';
+  const note = document.getElementById('housingDynamicNote');
+  if (!note) return;
+
+  // Get latest values for each segment
+  const segs = {
+    '<90m2':    { label: 'Mass Market / Aspirational (<90m²)',  color: '#5b9bd5' },
+    '90-144m2': { label: 'Upper Middle / Affluent (90–144m²)',  color: '#e8a020' },
+    '>144m2':   { label: 'Luxury / HNWI Proxy (>144m²)',        color: '#2e9e6b' },
+  };
+
+  // Latest non-null value in visible range for each segment
+  function latestVal(segKey) {
+    const vals = HOUSING_CITY_DATA[segKey][city].slice(startIdx).filter(v => v != null);
+    return vals.length ? vals[vals.length - 1] : null;
+  }
+  function minVal(segKey) {
+    const vals = HOUSING_CITY_DATA[segKey][city].slice(startIdx).filter(v => v != null);
+    return vals.length ? Math.min(...vals) : null;
+  }
+
+  const v144  = latestVal('>144m2');
+  const v9014 = latestVal('90-144m2');
+  const v90   = latestVal('<90m2');
+  const min144 = minVal('>144m2');
+
+  // Badge color based on >144m2 latest value
+  let badgeClass, badgeIcon, signal;
+  if (v144 === null) { return; }
+  if (v144 >= 0) {
+    badgeClass = 'green'; badgeIcon = '✓';
+    signal = 'Luxury segment in positive territory — wealth effect supportive of luxury demand.';
+  } else if (v144 >= -5) {
+    badgeClass = 'yellow'; badgeIcon = '⚠';
+    signal = 'Luxury segment still contractionary but decelerating — headwind gradually easing.';
+  } else {
+    badgeClass = 'red'; badgeIcon = '🔴';
+    signal = 'Luxury segment deeply contractionary — meaningful headwind for luxury demand.';
+  }
+
+  const fmt = v => (v >= 0 ? '+' : '') + v.toFixed(1) + '%';
+  const latestDate = (() => {
+    const dates = HOUSING_DATES.slice(startIdx);
+    const vals144 = HOUSING_CITY_DATA['>144m2'][city].slice(startIdx);
+    for (let i = vals144.length - 1; i >= 0; i--) {
+      if (vals144[i] != null) {
+        const [y, m] = dates[i].split('-');
+        const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        return months[parseInt(m)-1] + '-' + y.slice(2);
+      }
+    }
+    return '';
+  })();
+
+  const troughNote = min144 !== null && min144 < v144
+    ? ` — recovering from trough of ${fmt(min144)} within the selected period`
+    : '';
+
+  note.innerHTML = `
+    <div class="signal-badge ${badgeClass}" style="margin-bottom:8px;">${badgeIcon} ${signal}</div>
+    <span style="color:#2e9e6b;font-weight:600;">&gt;144m² (Luxury/HNWI Proxy): ${fmt(v144)}</span> &nbsp;·&nbsp;
+    <span style="color:#e8a020;font-weight:600;">90–144m² (Upper Middle/Affluent): ${fmt(v9014)}</span> &nbsp;·&nbsp;
+    <span style="color:#5b9bd5;font-weight:600;">&lt;90m² (Mass Market/Aspirational): ${fmt(v90)}</span>
+    &nbsp;— all as of ${latestDate} for ${city}${troughNote}.
+    Large-home prices (&gt;144m²) in Tier-1 cities proxy the <strong>wealth effect of affluent consumers</strong>:
+    when asset values rise, perceived household wealth improves, supporting luxury spending.
+    The convergence across segments suggests broad-based dynamics rather than segment-specific moves.
+  `;
+}
+
+function initHousingChart() {
+  const slider = document.getElementById('housingSlider');
+  const startLabel = document.getElementById('housingSliderStartLabel');
+  const endLabel = document.getElementById('housingSliderEndLabel');
+  const citySelector = document.getElementById('housingCitySelector');
+
+  if (slider) {
+    slider.max = HOUSING_DATES.length - 1;
+    slider.value = 0;
+    endLabel.textContent = formatHousingDate(HOUSING_DATES[HOUSING_DATES.length - 1]);
+
+    slider.addEventListener('input', () => {
+      housingStartIdx = parseInt(slider.value);
+      startLabel.textContent = formatHousingDate(HOUSING_DATES[housingStartIdx]);
+      renderHousingChart();
+    });
+  }
+  if (citySelector && !citySelector._wiredH) {
+    citySelector.addEventListener('change', renderHousingChart);
+    citySelector._wiredH = true;
+  }
+  renderHousingChart();
+}
+new Chart(document.getElementById('confChart'),{type:'line',data:{labels:confLabels,datasets:[{label:'China',data:confChina,yAxisID:'yChina',borderColor:REG.china,backgroundColor:REG.china+'22',borderWidth:2,pointRadius:3,pointHoverRadius:5,tension:0.3,fill:false,spanGaps:false},{label:'Euro Zone',data:confEuro,yAxisID:'yEuro',borderColor:REG.euro,backgroundColor:REG.euro+'22',borderWidth:2,pointRadius:3,pointHoverRadius:5,tension:0.3,fill:false},{label:'USA',data:confUSA,yAxisID:'yUSA',borderColor:REG.usa,backgroundColor:REG.usa+'22',borderWidth:2,pointRadius:3,pointHoverRadius:5,tension:0.3,fill:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:legendNBS,tooltip:{...tooltipNBS,callbacks:{label:ctx=>ctx.parsed.y==null?` ${ctx.dataset.label}: pending release`:` ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)} pts`}}},scales:{x:scalesNBS.x,yChina:{position:'left',min:80,max:100,grid:{color:'rgba(46,109,164,0.18)'},ticks:{color:REG.china,font:{size:9}},title:{display:true,text:'China (base 100)',color:REG.china,font:{size:8}}},yEuro:{position:'right',min:-25,max:0,reverse:false,grid:{display:false},ticks:{color:REG.euro,font:{size:9},callback:v=>v.toFixed(0)},title:{display:true,text:'Euro (EA.CONS) — closer to 0 = stronger',color:REG.euro,font:{size:8}}},yUSA:{position:'right',min:30,max:70,grid:{display:false},ticks:{color:REG.usa,font:{size:9}},title:{display:true,text:'USA (UMCSENT)',color:REG.usa,font:{size:8}}}}}});
+
+// ── WECHAT DATA ───────────────────────────────────────────────────────────────
+const WDATA={'7d':{lineTag:"Last 7 Days",lineSub:"Dec 21 – Dec 27, 2026 · Daily weighted engagement score",barTag:"Last 7 Days",barSub:"Dec 21 – Dec 27, 2026",
+labels:["Dec 21","Dec 22","Dec 23","Dec 24","Dec 25","Dec 26","Dec 27"],
+luxury:[14.31,17.32,18.1,15.69,15.75,15.319,14.867],
+hermes:[10.54,10.54,11.27,10.59,11.08,10.959,10.017],
+lv:[3.7,3.83,10.97,16.49,8.9,9.136,4.531],
+cartier:[3.27,3.86,4.24,3.71,3.99,3.493,2.829],
+gucci:[1.45,1.49,1.59,1.55,1.41,1.363,1.293],
+dior:[9.45,9.16,8.67,10.03,8.67,8.922,8.684],
+avgs:[15.9,10.7,8.2,3.6,1.4,9.1],
+insights:[
+{c:C.lv,brand:"Louis Vuitton",title:"LV: Christmas spike to ~16.5M on Dec 24, then -50.41% DoD to 4.5M",text:"LV sat at ~3.7-3.8M on Dec 21-22, jumped to ~11.0M on Dec 23 and ~16.5M on Dec 24 (Christmas Eve) — its highest reading since at least September — held ~8.9-9.1M on Dec 25-26, and fell ▼50.41% day/day to 4.53M on Dec 27, still above its ~3-4M December base.",source:"Trend observation based on WeChat Index data"},
+{c:C.luxury,brand:"Luxury (General)",title:"Benchmark: Christmas lift to ~18.1M on Dec 23 (highest since mid-November), easing to 14.9M",text:"The general benchmark climbed from ~14.3M on Dec 21 to ~17.3M on Dec 22 and ~18.1M on Dec 23 — its highest since mid-November — then settled at ~15.7M over Dec 24-25 and drifted to 14.87M on Dec 27 (▼2.95% day/day).",source:"Trend observation based on WeChat Index data"},
+{c:C.hermes,brand:"Hermès",title:"Hermès: no holiday lift — flat 10.5-11.3M, closing at 10.0M (-8.59% DoD), a one-month low",text:"Hermès moved in a tight ~10.5-11.3M band all week (peak ~11.3M on Dec 23), with no visible Christmas lift, then eased ▼8.59% day/day to 10.02M on Dec 27 — its lowest reading since Nov 26.",source:"Trend observation based on WeChat Index data"},
+{c:C.dior,brand:"Dior",title:"Dior: rebounds from its Dec 20 low into an 8.7-10M range; small Christmas Eve bump",text:"Dior recovered from its Dec 20 low (7.09M) to ~9.5M on Dec 21, eased to ~8.7M on Dec 23, bumped to ~10.0M on Dec 24 and settled at 8.68M on Dec 27 (▼2.67% day/day).",source:"Trend observation based on WeChat Index data"},
+{c:C.cartier,brand:"Cartier",title:"Cartier: ~4.2M on Dec 23, then -19.02% DoD to 2.8M, its lowest since Dec 12",text:"Cartier rose from ~3.3M on Dec 21 to ~4.2M on Dec 23 and held ~3.7-4.0M through Dec 25, before fading to 3.49M on Dec 26 and 2.83M on Dec 27 (▼19.02% day/day) — its lowest reading since Dec 12.",source:"Trend observation based on WeChat Index data"}
+]},'30d':{lineTag:"Last 30 Days",lineSub:"Nov 28 – Dec 27, 2026 · Daily weighted engagement score",barTag:"Last 30 Days",barSub:"Nov 28 – Dec 27, 2026",
+labels:["11/28","11/29","11/30","12/1","12/2","12/3","12/4","12/5","12/6","12/7","12/8","12/9","12/10","12/11","12/12","12/13","12/14","12/15","12/16","12/17","12/18","12/19","12/20","12/21","12/22","12/23","12/24","12/25","12/26","12/27"],
+luxury:[14.48,15.32,15.855,14.473,14.48,16.23,14.68,15.976,14.448,14.48,16.62,13.18,13.31,14.48,13.368,15.577,13.92,16.73,15.88,15.56,13.92,14.11,14.33,14.31,17.32,18.1,15.69,15.75,15.319,14.867],
+hermes:[15.13,14.68,13.114,11.786,10.42,10.42,11.83,11.443,11.113,10.84,11.56,15.32,12.47,11.1,10.869,10.793,12.29,13.14,13.53,14.25,15.42,13.462,11.973,10.54,10.54,11.27,10.59,11.08,10.959,10.017],
+lv:[3.93,2.89,2.986,4.024,3.73,4.42,4.71,3.472,3.753,3.09,2.83,2.61,2.75,2.83,4.959,4.139,3.77,3.55,3.34,3.19,3.31,3.455,3.15,3.7,3.83,10.97,16.49,8.9,9.136,4.531],
+cartier:[10.65,7.47,4.462,10.099,4.63,4.63,5.11,4.265,3.488,3.1,3.13,4.81,4.32,3.15,2.617,2.861,3.04,3.44,3.98,4.95,3.77,4.146,3.653,3.27,3.86,4.24,3.71,3.99,3.493,2.829],
+gucci:[2.48,1.88,1.656,2.165,2.06,1.97,1.55,1.668,1.587,1.44,2.15,1.86,1.97,2.09,2.098,2.208,2.87,2.01,2.14,2.59,2.1,2.179,1.609,1.45,1.49,1.59,1.55,1.41,1.363,1.293],
+dior:[8.43,8.62,8.064,8.719,7.74,9.98,9.89,9.951,9.822,9.01,10.08,11.01,10.96,10.32,10.733,9.596,7.99,9.22,9.61,8.51,8.05,8.138,7.09,9.45,9.16,8.67,10.03,8.67,8.922,8.684],
+avgs:[15.1,12.1,4.6,4.4,1.9,9.2],
+insights:[
+{c:C.lv,brand:"Louis Vuitton",title:"LV: Dec 24 spike (~16.5M) is the 30-day high, well above the late-November spike (~9.5M)",text:"After a 2.6-5M range for most of December (low ~2.6M on Dec 9, spike to 4.96M on Dec 12), LV jumped to ~16.5M on Dec 24 — far above its late-November spike (~9.5M on Nov 26). Dec 27: 4.53M (▼50.41% day/day).",source:"Trend observation based on WeChat Index data"},
+{c:C.luxury,brand:"Luxury (General)",title:"Luxury: Christmas week sets the 30-day high (~18.1M, Dec 23); otherwise a 13-17M range",text:"The benchmark held a 13-17M range from late November through mid-December (low ~13.2M on Dec 9), then lifted to ~18.1M on Dec 23 — the 30-day high. Dec 27: 14.87M (▼2.95% day/day).",source:"Trend observation based on WeChat Index data"},
+{c:C.hermes,brand:"Hermès",title:"Hermès: humps near 15.3-15.4M (Dec 9, Dec 18) faded; Dec 27 (10.0M) is the 30-day low",text:"Hermès opened the window at ~15.1M (Nov 28) and has since moved in a 10-15.5M range, with humps at ~15.3M (Dec 9) and ~15.4M (Dec 18). Christmas week stayed flat around 10.5-11.3M, and Dec 27 (10.02M, ▼8.59% day/day) is the lowest reading of the window.",source:"Trend observation based on WeChat Index data"},
+{c:C.cartier,brand:"Cartier",title:"Cartier: late-November surge rolls out of view; 2.6-5M range since early December",text:"The window opens on the tail of Cartier's late-November surge (~10.7M on Nov 28, 10.10M on Dec 1). Since then Cartier has held a 2.6-5M range — low of 2.62M on Dec 12, humps of ~4.95M (Dec 17) and ~4.2M (Dec 23). Dec 27: 2.83M (▼19.02% day/day).",source:"Trend observation based on WeChat Index data"},
+{c:C.dior,brand:"Dior",title:"Dior: 10-11M plateau in early December, 7-10M since; Dec 20 (7.1M) is the 30-day low",text:"Dior held a ~10-11M plateau in early December (high ~11.0M on Dec 9), slid to a 30-day low of 7.09M on Dec 20, and has since recovered to an 8.7-10M range (~10.0M on Dec 24). Dec 27: 8.68M (▼2.67% day/day).",source:"Trend observation based on WeChat Index data"}
+]},'1y':{lineTag:"All History (1 Year)",lineSub:"Dec 28, 2025 – Dec 27, 2026 · Monthly peak (Dec-25 = Dec 28–31), except September–December shown day-by-day (9/3–12/27)",barTag:"All History (1 Year)",barSub:"Dec 2025 – Dec 2026",
+labels:["Dec-25","Jan-26","Feb-26","Mar-26","Apr-26","May-26","Jun-26","Jul-26","Aug-26","9/3","9/6","9/9","9/12","9/15","9/18","9/20","9/21","9/22","9/23","9/24","9/25","9/26","9/27","9/28","9/29","9/30","10/1","10/2","10/3","10/4","10/5","10/6","10/7","10/8","10/9","10/10","10/11","10/12","10/13","10/14","10/15","10/16","10/17","10/18","10/19","10/20","10/21","10/22","10/23","10/24","10/25","10/26","10/27","10/28","10/29","10/30","10/31","11/1","11/2","11/3","11/4","11/5","11/6","11/7","11/8","11/9","11/10","11/11","11/12","11/13","11/14","11/15","11/16","11/17","11/18","11/19","11/20","11/21","11/22","11/23","11/24","11/25","11/26","11/27","11/28","11/29","11/30","12/1","12/2","12/3","12/4","12/5","12/6","12/7","12/8","12/9","12/10","12/11","12/12","12/13","12/14","12/15","12/16","12/17","12/18","12/19","12/20","12/21","12/22","12/23","12/24","12/25","12/26","12/27"],
+luxury:[16.3,20.0,20.0,24.0,20.0,20.0,22.0,45.6,22.0,16.5,15.0,14.0,13.5,15.0,14.6,17.7,15.5,12.8,12.2,19.6,16.5,13.6,14.7,14.0,14.5,20.0,34.0,27.0,23.5,22.4,23.5,24.5,22.0,19.0,16.5,16.0,15.5,15.5,14.8,14.1,14.8,16.3,15.06,18.0,16.0,21.0,26.7,18.2,19.0,19.472,17.314,17.25,15.03,15.43,16.38,16.14,15.143,22.615,24.07,22.07,19.91,17.44,16.05,17.018,20.454,16.3,14.29,14.8,17.08,19.09,18.797,18.391,16.88,16.88,17.45,16.23,14.61,14.85,15.83,15.34,15.5,14.74,15.0,14.35,14.48,15.32,15.855,14.473,14.48,16.23,14.68,15.976,14.448,14.48,16.62,13.18,13.31,14.48,13.368,15.577,13.92,16.73,15.88,15.56,13.92,14.11,14.33,14.31,17.32,18.1,15.69,15.75,15.319,14.867],
+hermes:[12.6,16.0,15.0,16.0,15.0,16.0,17.0,26.8,16.0,15.5,16.0,14.5,13.0,14.5,12.6,11.9,11.6,11.9,12.5,13.2,13.3,12.7,12.15,11.8,11.5,11.9,12.5,12.6,12.7,12.41,14.0,13.5,12.2,11.5,10.0,10.5,10.6,11.0,10.8,10.3,9.8,9.0,8.7,21.58,19.4,17.6,13.4,14.5,12.8,12.197,11.927,10.87,10.44,10.16,10.78,10.54,10.41,13.437,13.03,12.22,14.88,11.73,14.88,12.124,10.631,10.79,10.11,11.25,13.52,23.52,19.453,31.226,27.27,21.25,17.27,13.52,11.59,10.11,12.16,10.8,10.34,10.06,10.0,15.52,15.13,14.68,13.114,11.786,10.42,10.42,11.83,11.443,11.113,10.84,11.56,15.32,12.47,11.1,10.869,10.793,12.29,13.14,13.53,14.25,15.42,13.462,11.973,10.54,10.54,11.27,10.59,11.08,10.959,10.017],
+lv:[4.4,4.5,5.0,5.5,4.2,5.0,15.0,86.4,8.0,2.3,2.2,2.1,2.0,3.5,2.2,1.9,2.0,1.65,3.39,2.75,2.3,2.4,2.087,2.05,1.95,1.95,2.0,2.1,2.25,2.395,2.4,2.5,3.4,2.5,2.9,2.7,2.5,2.2,6.8,10.0,5.6,5.1,3.78,7.48,7.2,4.9,3.8,3.45,3.1,2.845,4.524,4.16,2.98,2.49,2.15,2.19,2.29,2.005,1.97,3.71,3.9,3.99,2.56,2.217,2.308,2.15,1.97,1.86,4.28,3.07,2.458,2.317,2.11,2.53,3.41,3.15,3.08,3.25,3.34,3.15,3.31,3.83,9.46,6.46,3.93,2.89,2.986,4.024,3.73,4.42,4.71,3.472,3.753,3.09,2.83,2.61,2.75,2.83,4.959,4.139,3.77,3.55,3.34,3.19,3.31,3.455,3.15,3.7,3.83,10.97,16.49,8.9,9.136,4.531],
+cartier:[3.6,4.0,3.5,4.2,3.5,4.0,5.5,11.5,5.0,4.5,3.8,3.5,4.0,7.6,4.4,3.5,3.3,3.0,3.1,4.2,4.6,3.6,3.79,3.3,3.6,4.3,4.5,3.9,2.724,3.287,3.3,3.1,3.0,2.95,2.9,2.4,2.25,3.35,2.9,2.45,2.62,2.68,2.47,2.847,2.85,2.9,2.88,2.92,3.1,2.749,2.889,3.69,2.83,3.36,3.28,4.42,3.042,3.336,5.3,3.97,3.53,2.6,2.9,2.434,3.769,2.83,2.34,2.36,2.41,2.55,2.556,2.166,2.99,3.57,4.61,3.83,4.16,4.09,3.44,3.18,3.51,6.49,11.95,16.75,10.65,7.47,4.462,10.099,4.63,4.63,5.11,4.265,3.488,3.1,3.13,4.81,4.32,3.15,2.617,2.861,3.04,3.44,3.98,4.95,3.77,4.146,3.653,3.27,3.86,4.24,3.71,3.99,3.493,2.829],
+gucci:[1.4,2.2,2.0,2.8,2.0,2.2,10.8,5.0,4.0,2.8,16.0,5.0,2.0,1.9,1.5,1.6,1.6,1.7,1.9,2.6,3.5,2.312,3.418,7.8,7.0,7.6,7.8,7.5,3.131,2.066,1.9,1.7,1.6,1.5,1.45,1.5,1.6,1.85,1.4,1.58,1.55,1.5,1.594,1.385,1.4,1.55,1.47,2.15,1.9,2.344,1.964,1.81,1.72,1.48,1.64,2.14,4.284,4.045,2.92,2.24,3.4,5.43,4.45,4.166,3.426,2.37,2.09,2.2,1.92,1.93,1.953,1.962,1.7,2.57,5.32,3.95,1.91,2.2,1.66,1.38,2.56,2.31,3.0,2.41,2.48,1.88,1.656,2.165,2.06,1.97,1.55,1.668,1.587,1.44,2.15,1.86,1.97,2.09,2.098,2.208,2.87,2.01,2.14,2.59,2.1,2.179,1.609,1.45,1.49,1.59,1.55,1.41,1.363,1.293],
+dior:[9.0,12.0,27.0,15.0,13.0,14.0,13.0,16.0,12.0,8.5,9.0,8.0,8.2,10.5,7.5,7.0,7.3,6.8,6.7,7.6,7.5,6.8,7.12,6.5,7.5,16.0,13.5,12.0,11.436,10.292,9.0,8.8,8.8,7.5,6.4,6.1,9.9,8.7,8.9,7.8,8.3,7.8,9.485,8.995,12.3,9.5,7.7,12.1,10.9,11.185,9.679,12.25,25.79,23.26,17.28,11.77,9.189,7.725,11.1,8.73,7.48,7.06,7.71,8.154,7.832,6.91,6.08,6.32,7.74,8.27,9.435,8.595,9.61,10.58,9.22,9.81,15.45,15.32,13.12,8.64,14.87,14.27,12.76,9.4,8.43,8.62,8.064,8.719,7.74,9.98,9.89,9.951,9.822,9.01,10.08,11.01,10.96,10.32,10.733,9.596,7.99,9.22,9.61,8.51,8.05,8.138,7.09,9.45,9.16,8.67,10.03,8.67,8.922,8.684],
+avgs:[17.3,13.2,4.5,4.0,2.7,10.0],
+insights:[
+{c:C.lv,brand:"Louis Vuitton",title:"LV: Jul 14, 2026 (86.4M) still dwarfs the year; Dec 24 (~16.5M) is its largest spike since the summer",text:"LV's single highest reading of the year remains 86.4M on Jul 14, 2026. The Christmas Eve jump to ~16.5M is its largest move since the summer spikes, but it unwound quickly — Dec 27: 4.53M (▼50.41% day/day).",source:"Dec 27 readings and day-over-day changes from WeChat Index; other daily points and historical monthly peaks are visual estimates from WeChat Index charts (Dec-25 = peak of Dec 28–31, 2025)"},
+{c:C.hermes,brand:"Hermès",title:"Hermès: Nov 15, 2026 (31.2M) remains the year-high; December capped near 15.4M, now 10.0M",text:"Nov 15, 2026 (31.23M) is the year-high, ahead of Jul 2026 (26.8M) and Oct 18 (21.58M). December topped out at ~15.3-15.4M (Dec 9 and Dec 18), and Christmas week brought no lift — Dec 27: 10.02M (▼8.59% day/day).",source:"Dec 27 readings and day-over-day changes from WeChat Index; other daily points and historical monthly peaks are visual estimates from WeChat Index charts (Dec-25 = peak of Dec 28–31, 2025)"},
+{c:C.cartier,brand:"Cartier",title:"Cartier: Nov 27, 2026 (~16.8M) remains the year-high; Dec 27 (2.8M) back near its lows",text:"Cartier's late-November surge peaked near 16.8M on Nov 27 — the highest reading of the past year, above Jul 28, 2026 (11.5M). December has been far quieter, at 2.6-5M; Dec 27 closed at 2.83M (▼19.02% day/day).",source:"Dec 27 readings and day-over-day changes from WeChat Index; other daily points and historical monthly peaks are visual estimates from WeChat Index charts (Dec-25 = peak of Dec 28–31, 2025)"},
+{c:C.dior,brand:"Dior",title:"Dior: Feb 2026 (~27M) and Oct 27 (~25.8M) remain the year-highs; December holding 7-11M",text:"Dior's ~27M Feb 2026 spike is still the year-high, with the Oct 27 jump to ~25.8M close behind. December has moved between 7.09M (Dec 20) and ~11M (Dec 9); Dec 27: 8.68M (▼2.67% day/day).",source:"Dec 27 readings and day-over-day changes from WeChat Index; other daily points and historical monthly peaks are visual estimates from WeChat Index charts (Dec-25 = peak of Dec 28–31, 2025)"},
+{c:C.luxury,brand:"Luxury (General)",title:"Benchmark: Jul 2026 (45.6M) remains the year-high; Christmas peak (~18.1M) below last year's (~20M)",text:"Jul 19, 2026 (45.6M) is the year-high, followed by Oct 1, 2026 (~34M). Christmas week peaked at ~18.1M on Dec 23 — below last year's late-December peak (~20M, Dec 21–31, 2025). Dec 27: 14.87M (▼2.95% day/day).",source:"Dec 27 readings and day-over-day changes from WeChat Index; other daily points and historical monthly peaks are visual estimates from WeChat Index charts (Dec-25 = peak of Dec 28–31, 2025)"}
+]}};
+
+function makeDs(label,data,color,r=3){return{label,data,borderColor:color,backgroundColor:color+'18',borderWidth:r===0?1.8:2,pointRadius:r,pointHoverRadius:r===0?4:5,pointHitRadius:6,pointBackgroundColor:color,tension:r===0?0.25:0.4,fill:false,yAxisID:'y'};}
+const W_POINT_R={'7d':3,'30d':2,'1y':0}; // 1Y: no markers so the trend is readable; points appear on hover
+function niceLogTicks(min,max){const ticks=[];const startExp=Math.floor(Math.log10(min));const endExp=Math.ceil(Math.log10(max));for(let e=startExp;e<=endExp;e++){[1,2,5].forEach(m=>{const v=m*Math.pow(10,e);if(v>=min*0.9&&v<=max*1.1)ticks.push({value:v});});}return ticks;}
+const scalesW={x:{grid:{color:'rgba(46,109,164,0.12)'},ticks:{color:'#667085',font:{size:10}}},y:{type:'logarithmic',position:'left',grid:{color:'rgba(46,109,164,0.14)'},afterBuildTicks:axis=>{axis.ticks=niceLogTicks(axis.min,axis.max);},ticks:{color:'#667085',font:{size:10},callback:v=>(v>=1?v:v.toFixed(1))+'M'},title:{display:true,text:'Weighted engagement score (M) — log scale',color:'#667085',font:{size:9}}}};
+const plugL={legend:{display:false},tooltip:{backgroundColor:'#0d1b2e',borderColor:'#d0d5dd',borderWidth:1,titleColor:'#a8cceb',bodyColor:'#c9e0f4',callbacks:{label:ctx=>` ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}M`}}};
+const plugB={legend:{display:false},tooltip:{backgroundColor:'#0d1b2e',borderColor:'#d0d5dd',borderWidth:1,titleColor:'#a8cceb',bodyColor:'#c9e0f4',callbacks:{title:i=>i[0].label,label:ctx=>` Avg: ${ctx.parsed.y.toFixed(1)}M`}}};
+const lineChart=new Chart(document.getElementById('lineChart'),{type:'line',data:{labels:[],datasets:[]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:plugL,scales:scalesW}});
+const barChart=new Chart(document.getElementById('barChart'),{type:'bar',data:{labels:['Luxury (General)','Hermès','Louis Vuitton','Cartier','Gucci','Dior'],datasets:[]},options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:22}},plugins:plugB,scales:{x:{grid:{display:false},ticks:{color:'#667085',font:{size:11}}},y:{grid:{color:'rgba(46,109,164,0.18)'},ticks:{color:'#667085',font:{size:10},callback:v=>v+'M'}}}},plugins:[{id:'relativeShareLabels',afterDatasetsDraw(chart){const data=chart.data.datasets[0]?.data;if(!data||data.length<6)return;const brandSum=data[1]+data[2]+data[3]+data[4]+data[5];const ctx=chart.ctx;const meta=chart.getDatasetMeta(0);data.forEach((val,i)=>{if(i===0||val==null)return;const share=brandSum>0?(val/brandSum*100):0;const bar=meta.data[i];const label=`${share.toFixed(0)}%`;ctx.save();ctx.font='bold 9px Segoe UI';ctx.textAlign='center';const tw=ctx.measureText(label).width;const cx=bar.x,cy=bar.y-14,r=Math.max(tw/2+5,11);ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle='#ffffff';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#1b3a5c';ctx.stroke();ctx.fillStyle='#1b3a5c';ctx.textBaseline='middle';ctx.fillText(label,cx,cy+1);ctx.restore();});}}]});
+
+function renderInsights(view){const d=WDATA[view];const row=document.getElementById('insightsRow');let html='';d.insights.forEach(item=>{html+=`<div class="insight-card"><div class="insight-dot-row"><div class="insight-dot" style="background:${item.c}"></div><div class="insight-brand">${item.brand}</div></div><div class="insight-title">${item.title}</div><div class="insight-text">${item.text}</div><div class="insight-source">Source: ${item.source}</div></div>`;});row.innerHTML=html;row.classList.remove('fade-in');void row.offsetWidth;row.classList.add('fade-in');}
+function setView(view,btn){btn.parentElement.querySelectorAll('.time-btn').forEach(b=>b.classList.remove('active'));const r=W_POINT_R[view];btn.classList.add('active');const d=WDATA[view];document.getElementById('lineTag').textContent=d.lineTag;document.getElementById('lineSub').textContent=d.lineSub;document.getElementById('barTag').textContent=d.barTag;document.getElementById('barSub').textContent=d.barSub;lineChart.data.labels=d.labels;lineChart.data.datasets=[makeDs('Luxury (General)',d.luxury,C.luxury,r),makeDs('Hermès',d.hermes,C.hermes,r),makeDs('Louis Vuitton',d.lv,C.lv,r),makeDs('Cartier',d.cartier,C.cartier,r),makeDs('Gucci',d.gucci,C.gucci,r),makeDs('Dior',d.dior,C.dior,r)];lineChart.update();barChart.data.datasets=[{data:d.avgs,backgroundColor:[C.luxury,C.hermes,C.lv,C.cartier,C.gucci,C.dior],borderRadius:6,borderSkipped:false}];barChart.update();renderInsights(view);}
+(function(){const d=WDATA['30d'];lineChart.data.labels=d.labels;lineChart.data.datasets=[makeDs('Luxury (General)',d.luxury,C.luxury,2),makeDs('Hermès',d.hermes,C.hermes,2),makeDs('Louis Vuitton',d.lv,C.lv,2),makeDs('Cartier',d.cartier,C.cartier,2),makeDs('Gucci',d.gucci,C.gucci,2),makeDs('Dior',d.dior,C.dior,2)];lineChart.update();barChart.data.datasets=[{data:d.avgs,backgroundColor:[C.luxury,C.hermes,C.lv,C.cartier,C.gucci,C.dior],borderRadius:6,borderSkipped:false}];barChart.update();renderInsights('30d');})();
+
+// ── DOUYIN DATA ───────────────────────────────────────────────────────────────
+const DOUYIN_BASE = 'https://raw.githubusercontent.com/dlopezandres19-pixel/luxury-resale-tracker/main/data_v2/douyin_data.json';
+const DOUYIN_BRANDS = ['Hermès','Louis Vuitton','Cartier','Gucci'];
+const DOUYIN_COLORS = {
+  'Hermès': '#e8a020',
+  'Louis Vuitton': '#5b9bd5',
+  'Cartier': '#c0392b',
+  'Gucci': '#6dba6d',
+};
+
+let douyinData = {};
+let douyinLineChartInstance = null;
+let douyinBarChartInstance = null;
+
+async function loadDouyinData() {
+  try {
+    const res = await fetch(DOUYIN_BASE);
+    if (!res.ok) throw new Error('Douyin data not found');
+    douyinData = await res.json();
+    renderDouyinKpis();
+    renderDouyinCharts('4w');
+  } catch(e) {
+    console.error('Douyin load error:', e);
+    document.getElementById('douyinKpiRow').innerHTML =
+      '<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:20px;font-size:11px;">Douyin data not yet available — will appear after first Monday scrape.</div>';
+  }
+}
+
+function getDouyinSeries(brand, weeks) {
+  const history = douyinData[brand] || [];
+  const sorted = [...history].sort((a,b) => a.date.localeCompare(b.date));
+  return weeks === 'all' ? sorted : sorted.slice(-weeks);
+}
+
+function fmtEngagement(v){
+  if (v == null) return '—';
+  return v>=1000000?(v/1000000).toFixed(1)+'M':v>=1000?(v/1000).toFixed(1)+'K':v.toFixed(0);
+}
+
+function renderDouyinKpis() {
+  const row = document.getElementById('douyinKpiRow');
+  let html = '';
+  DOUYIN_BRANDS.forEach(brand => {
+    const history = (douyinData[brand] || []).sort((a,b) => a.date.localeCompare(b.date));
+    const last = history[history.length - 1];
+    const prev = history[history.length - 2];
+    if (!last) return;
+    const n = last.n_videos != null ? last.n_videos : 0;
+    const nPrev = prev && prev.n_videos != null ? prev.n_videos : null;
+    const wow = nPrev ? ((n - nPrev) / nPrev * 100).toFixed(1) : null;
+    const wowSign = wow > 0 ? '▲ +' : '▼ ';
+    const wowColor = wow > 0 ? '#2e9e6b' : '#c0392b';
+
+    const eng = last.total_engagement != null ? last.total_engagement : null;
+    const engPrev = prev && prev.total_engagement != null ? prev.total_engagement : null;
+    const engWow = (eng != null && engPrev) ? ((eng - engPrev) / engPrev * 100).toFixed(1) : null;
+    const engWowSign = engWow > 0 ? '▲ +' : '▼ ';
+    const engWowColor = engWow > 0 ? '#2e9e6b' : '#c0392b';
+
+    const cardClass = brand === 'Hermès' ? 'hermes' : brand === 'Louis Vuitton' ? 'lv' :
+                      brand === 'Cartier' ? 'cartier' : 'gucci';
+    html += `<div class="kpi-card ${cardClass}">
+      <div class="kpi-label">Weekly Videos</div>
+      <div class="kpi-brand">${brand}</div>
+      <div class="kpi-value">${n} videos</div>
+      ${wow !== null ? `<div class="kpi-change ${wow > 0 ? 'up' : 'down'}" style="color:${wowColor}">${wowSign}${Math.abs(wow)}% vs prev week</div>` : ''}
+      <div class="kpi-sub" style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;">
+        <span>${last.date}</span>
+        <span style="font-size:9.5px;color:var(--text-muted);">Engagement: <strong style="color:var(--text-secondary);">${fmtEngagement(eng)}</strong>${engWow !== null ? ` <span style="color:${engWowColor};font-weight:600;">${engWowSign}${Math.abs(engWow)}%</span>` : ''}</span>
+      </div>
+    </div>`;
+  });
+  row.innerHTML = html || '<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:20px;">No Douyin data yet.</div>';
+}
+
+function renderDouyinCharts(period) {
+  const weeksMap = {'4w': 4, '12w': 12, 'all': 'all'};
+  const weeks = weeksMap[period];
+
+  // Collect all dates across brands
+  const allDates = new Set();
+  DOUYIN_BRANDS.forEach(brand => {
+    getDouyinSeries(brand, weeks).forEach(e => allDates.add(e.date));
+  });
+  const dates = Array.from(allDates).sort();
+
+  // Line chart datasets
+  const lineDatasets = DOUYIN_BRANDS.map(brand => {
+    const series = getDouyinSeries(brand, weeks);
+    const byDate = {};
+    series.forEach(e => byDate[e.date] = e.n_videos != null ? e.n_videos : 0);
+    return {
+      label: brand,
+      data: dates.map(d => byDate[d] != null ? +byDate[d].toFixed(3) : null),
+      borderColor: DOUYIN_COLORS[brand],
+      backgroundColor: DOUYIN_COLORS[brand] + '18',
+      borderWidth: 2, pointRadius: 4, pointHoverRadius: 6,
+      tension: 0.25, fill: false, spanGaps: true,
+    };
+  });
+
+  // Bar chart — average videos per brand over period, plus avg engagement
+  // (shown only in the tooltip on hover — not plotted as its own bar/line)
+  const barAvgs = DOUYIN_BRANDS.map(brand => {
+    const series = getDouyinSeries(brand, weeks);
+    if (!series.length) return null;
+    return +(series.reduce((s,e) => s + (e.n_videos||0), 0) / series.length).toFixed(1);
+  });
+  const barEngAvgs = DOUYIN_BRANDS.map(brand => {
+    const series = getDouyinSeries(brand, weeks).filter(e => e.total_engagement != null);
+    if (!series.length) return null;
+    return series.reduce((s,e) => s + e.total_engagement, 0) / series.length;
+  });
+
+  const periodLabels = {'4w':'Last 4 Weeks','12w':'Last 12 Weeks','all':'All History'};
+  document.getElementById('douyinLineTag').textContent = periodLabels[period];
+  document.getElementById('douyinBarTag').textContent = periodLabels[period];
+
+  const tooltipCfg = {backgroundColor:'#ffffff',borderColor:'#d0d5dd',borderWidth:1,padding:10,titleColor:'#1a1a2e',bodyColor:'#344054'};
+
+  // Line chart
+  const ctxL = document.getElementById('douyinLineChart');
+  if (douyinLineChartInstance) douyinLineChartInstance.destroy();
+  douyinLineChartInstance = new Chart(ctxL, {
+    type: 'line',
+    data: {labels: dates, datasets: lineDatasets},
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: {display: false},
+        tooltip: {...tooltipCfg, callbacks: {
+          label: ctx => ctx.parsed.y == null ? ` ${ctx.dataset.label}: no data` : ` ${ctx.dataset.label}: ${ctx.parsed.y>=1000000?(ctx.parsed.y/1000000).toFixed(1)+'M':ctx.parsed.y>=1000?(ctx.parsed.y/1000).toFixed(0)+'K':ctx.parsed.y.toFixed(0)}`,
+        }}
+      },
+      scales: {
+        x: {grid:{color:'rgba(0,0,0,0.06)'},ticks:{color:'#667085',font:{size:9}}},
+        y: {grid:{color:'rgba(0,0,0,0.06)'},ticks:{color:'#667085',font:{size:9},callback:v=>v>=1000000?(v/1000000).toFixed(1)+'M':v>=1000?(v/1000).toFixed(0)+'K':v.toFixed(0)}}
       }
     }
   });
-}
 
-function renderTable(tableId, history, brands, countField){
-  const tbody = document.querySelector('#'+tableId+' tbody');
-  const rows = [];
-  let latest = null;
-  brands.forEach(b => {
-    const arr = history[b]||[];
-    if(arr.length===0){ rows.push('<tr><td>'+b+'</td><td colspan="5" style="color:#5a6b85">no data</td></tr>'); return; }
-    const last = arr[arr.length-1];
-    const prev = arr.length>=2 ? arr[arr.length-2] : null;
-    if(!latest || last.date>latest) latest = last.date;
-    const dot = last.fallback ? '🟡 ' : (countField==='n_watches'?'🟢 ':'');
-    rows.push('<tr><td>'+dot+b+'</td><td class="num vr-main">'+fmtPct(last.weighted_vr)+'</td><td class="num">'+fmtDelta(last.weighted_vr, prev?prev.weighted_vr:null)+'</td><td class="num">'+fmtPct(last.min_vr)+'</td><td class="num">'+fmtPct(last.max_vr)+'</td><td class="num">'+(last[countField]??'—')+'</td></tr>');
+  // Bar chart
+  const ctxB = document.getElementById('douyinBarChart');
+  if (douyinBarChartInstance) douyinBarChartInstance.destroy();
+  const totalScore = barAvgs.reduce((s,v) => s + (v||0), 0);
+  douyinBarChartInstance = new Chart(ctxB, {
+    type: 'bar',
+    data: {
+      labels: DOUYIN_BRANDS,
+      datasets: [{data: barAvgs, backgroundColor: DOUYIN_BRANDS.map(b => DOUYIN_COLORS[b]), borderRadius: 6, borderSkipped: false}]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      layout:{padding:{top:22}},
+      plugins: {
+        legend: {display: false},
+        tooltip: {...tooltipCfg, callbacks: {
+          label: ctx => ctx.parsed.y == null ? ' No data' : ` Avg videos: ${ctx.parsed.y.toFixed(1)}`,
+          afterLabel: ctx => {
+            const eng = barEngAvgs[ctx.dataIndex];
+            return eng != null ? ` Avg engagement: ${fmtEngagement(eng)}` : null;
+          }
+        }}
+      },
+      scales: {
+        x: {grid:{display:false},ticks:{color:'#667085',font:{size:11}}},
+        y: {grid:{color:'rgba(0,0,0,0.06)'},ticks:{color:'#667085',font:{size:9},callback:v=>v>=1000000?(v/1000000).toFixed(1)+'M':v>=1000?(v/1000).toFixed(0)+'K':v.toFixed(0)}}
+      }
+    },
+    plugins:[{id:'douyinShareLabels',afterDatasetsDraw(chart){
+      const data=chart.data.datasets[0]?.data;
+      if(!data||!totalScore)return;
+      const ctx=chart.ctx;
+      const meta=chart.getDatasetMeta(0);
+      data.forEach((val,i)=>{
+        if(val==null)return;
+        const share=totalScore>0?(val/totalScore*100):0;
+        const bar=meta.data[i];
+        const label=`${share.toFixed(0)}%`;
+        ctx.save();ctx.font='bold 9px Segoe UI';ctx.textAlign='center';
+        const tw=ctx.measureText(label).width;
+        const cx=bar.x,cy=bar.y-14,r=Math.max(tw/2+5,11);
+        ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);
+        ctx.fillStyle='#ffffff';ctx.fill();
+        ctx.lineWidth=1.5;ctx.strokeStyle='#1b3a5c';ctx.stroke();
+        ctx.fillStyle='#1b3a5c';ctx.textBaseline='middle';
+        ctx.fillText(label,cx,cy+1);ctx.restore();
+      });
+    }}]
   });
-  tbody.innerHTML = rows.join('');
-  return latest;
 }
 
-async function load(){
-  try {
-    const r1 = await fetch('./data/handbags_history.json?t='+Date.now());
-    if(!r1.ok) throw new Error('handbags HTTP '+r1.status);
-    const bags = await r1.json();
-    const r2 = await fetch('./data/watches_history.json?t='+Date.now());
-    const watches = r2.ok ? await r2.json() : {};
-    renderChart('bagsChart', bags, BAG_BRANDS);
-    renderChart('watchesChart', watches, WATCH_BRANDS);
-    const d1 = renderTable('bags-table', bags, BAG_BRANDS, 'n_bags');
-    const d2 = renderTable('watches-table', watches, WATCH_BRANDS, 'n_watches');
-    const latest = [d1,d2].filter(Boolean).sort().pop();
-    document.getElementById('subtitle').textContent = 'Last update: ' + (latest || 'unknown');
-  } catch(e) {
-    console.error('[dash] error:', e);
-    document.getElementById('subtitle').textContent = 'Error loading data: ' + e.message;
+function setDouyinView(period, btn) {
+  document.getElementById('douyinSelectorParent').querySelectorAll('.time-btn')
+    .forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderDouyinCharts(period);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  loadResaleData();
+  loadDouyinData();
+  initHousingChart();
+});
+
+
+
+// ── RESALE V2 DATA ────────────────────────────────────────────────────────────
+const RESALE_V2_BASE='https://raw.githubusercontent.com/dlopezandres19-pixel/luxury-resale-tracker/main/data_v2/';
+const RESALE_V2_MODELS=['Hermès Birkin 25','Hermès Birkin 30','Hermès Kelly 25','Hermès Kelly 28','LV Neverfull MM','LV Speedy 25','LV Pochette Métis','LV Alma BB'];
+const REGION_COLORS_V2={US:'#d4a84b',EU:'#2ecc71',CN:'#4a90c4',ZZ:'#9b59b6'};
+const REGION_FILES={US:'us_resale.json',EU:'eu_resale.json',CN:'cn_resale.json'};
+// ZZER (只二) — authenticated China resale, manually collected from listing screenshots (no scraper). Add a new entry per model per snapshot date.
+const ZZER_RESALE={"Hermès Birkin 25":[{"date":"2026-10-26","vr_median":1.4126,"vr_mean":1.4122,"n_listings":15,"price_median":162445,"msrp_used":115000,"currency":"CNY","prices":[164800,125000,157999,156000,188000,191111,186666,136889,195777,187000,135000,168888,118000,162445,162445]},{"date":"2026-11-02","vr_median":1.5281,"vr_mean":1.4835,"n_listings":14,"price_median":175733.0,"msrp_used":115000,"currency":"CNY","prices":[125000,136889,137800,153333,156000,157999,164800,186666,187000,188000,191111,193333,195777,214700]},{"date":"2026-11-09","vr_median":1.4508,"vr_mean":1.4669,"n_listings":16,"price_median":166844.0,"msrp_used":115000,"currency":"CNY","prices":[125000,136889,137500,142222,153333,155800,157999,164800,168888,186666,187000,188000,191111,193333,195777,214700]},{"date":"2026-11-16","vr_median":1.3763,"vr_mean":1.4148,"n_listings":19,"price_median":158277,"msrp_used":115000,"currency":"CNY","prices":[125500,131834,136500,139800,141300,142722,143000,153833,156300,158277,158499,165300,169388,187166,188500,191611,192722,193833,215200]},{"date":"2026-11-23","vr_median":1.3563,"vr_mean":1.3715,"n_listings":null,"price_median":155971.8,"msrp_used":115000,"currency":"CNY","interpolated":true,"_note":"Linear interpolation between Nov 16 and Nov 30 (no ZZER collection that week)"},{"date":"2026-11-30","vr_median":1.3362,"vr_mean":1.3282,"n_listings":20,"price_median":153666.5,"msrp_used":115000,"currency":"CNY","prices":[125500,128499,131834,136500,137399,139800,141300,142722,143000,153500,153833,154499,157167,158277,158499,158500,165300,166500,188500,213833]},{"date":"2026-12-07","vr_median":1.3406,"vr_mean":1.3371,"n_listings":28,"price_median":154166.0,"msrp_used":115000,"currency":"CNY","prices":[123833,125500,128499,131834,137399,138499,139800,142722,143000,143500,148500,148500,153500,153833,154499,157167,158277,158499,158500,161499,163600,165160,165300,166500,167300,169388,187166,213833]},{"date":"2026-12-14","vr_median":1.313,"vr_mean":1.3086,"n_listings":30,"price_median":151000.0,"msrp_used":115000,"currency":"CNY","prices":[125500,128499,130500,131834,137399,137499,138499,139800,140500,141300,142722,143000,143500,148500,148500,153500,153833,154499,157167,158277,158499,158500,161499,163500,163500,165160,165300,167300,169388,187166]},{"date":"2026-12-21","vr_median":1.287,"vr_mean":1.296,"n_listings":26,"price_median":147999.5,"msrp_used":115000,"currency":"CNY","prices":[125600,127599,128600,131488,131934,138599,139500,139800,140600,141400,142822,143100,147400,148599,148600,148600,153600,153933,154200,154599,158377,158600,165260,167400,188600,196377]},{"date":"2026-12-28","vr_median":1.25,"vr_mean":1.2861,"n_listings":32,"price_median":143750.0,"msrp_used":115000,"currency":"CNY","prices":[124333,126000,127000,127999,129000,131888,132334,134999,138999,139900,140200,141000,141800,142000,143222,143500,144000,148999,149000,149000,154000,154333,154600,154999,158777,159000,161999,165660,167800,169888,187666,189000]}],"Hermès Birkin 30":[{"date":"2026-10-26","vr_median":0.944,"vr_mean":0.9929,"n_listings":16,"price_median":117999.5,"msrp_used":125000,"currency":"CNY","prices":[93040,148000,84666,117999,96888,80000,191111,208000,126000,100272,163555,131000,97800,97999,118000,131400]},{"date":"2026-11-02","vr_median":0.924,"vr_mean":0.978,"n_listings":16,"price_median":115499.5,"msrp_used":125000,"currency":"CNY","prices":[84666,93040,96888,97800,97999,100272,106000,113000,117999,118000,125778,126000,131400,148000,191111,208000]},{"date":"2026-11-09","vr_median":1.0071,"vr_mean":1.0252,"n_listings":24,"price_median":125889.0,"msrp_used":125000,"currency":"CNY","prices":[81636,84666,92500,96888,97800,97999,100272,113000,113000,117999,118000,125778,126000,126000,126000,129999,131400,147800,147800,160999,168000,173000,191111,208000]},{"date":"2026-11-16","vr_median":0.916,"vr_mean":0.9887,"n_listings":26,"price_median":114500.0,"msrp_used":125000,"currency":"CNY","prices":[65000,74499,82136,85166,87500,93000,97388,100772,104100,104499,113500,113500,113500,115500,126500,126500,130499,136500,143500,148300,148300,161088,168500,173500,191611,208500]},{"date":"2026-11-23","vr_median":0.964,"vr_mean":1.0,"n_listings":null,"price_median":120500.0,"msrp_used":125000,"currency":"CNY","interpolated":true,"_note":"Linear interpolation between Nov 16 and Nov 30 (no ZZER collection that week)"},{"date":"2026-11-30","vr_median":1.012,"vr_mean":1.0113,"n_listings":22,"price_median":126500.0,"msrp_used":125000,"currency":"CNY","prices":[56500,65000,72100,85166,97388,98300,104100,107500,113500,115500,126500,126500,130499,136500,141500,148300,151900,162300,168500,173500,191611,208500]},{"date":"2026-12-07","vr_median":1.012,"vr_mean":1.0095,"n_listings":34,"price_median":126500.0,"msrp_used":125000,"currency":"CNY","prices":[65000,66500,74499,85166,87500,97388,98300,98499,102500,104100,107500,113500,113500,115500,118500,123500,126500,126500,130499,131900,134100,136500,138499,138500,143500,148300,151900,153500,154288,162300,168500,173500,191611,208500]},{"date":"2026-12-14","vr_median":1.056,"vr_mean":1.0015,"n_listings":32,"price_median":131999.5,"msrp_used":125000,"currency":"CNY","prices":[65000,66500,74499,85166,85500,87500,97388,102500,104100,104500,113500,115500,123500,126500,126500,130499,133500,134100,136500,138499,138500,138500,138500,143500,148300,151900,153188,154300,154500,168500,173500,191611]},{"date":"2026-12-21","vr_median":0.9888,"vr_mean":0.9987,"n_listings":30,"price_median":123600.0,"msrp_used":125000,"currency":"CNY","prices":[65100,66600,85266,85600,87600,97488,98599,98599,100600,104200,113600,115600,116600,118600,123600,123600,126600,126600,126600,132000,133600,138600,148400,152266,154400,162400,168600,173600,191711,208600]},{"date":"2026-12-28","vr_median":0.93,"vr_mean":0.9658,"n_listings":36,"price_median":116250.0,"msrp_used":125000,"currency":"CNY","prices":[65500,67000,74999,85288,86000,87000,88000,91800,93500,94000,97888,98999,99000,104600,107000,114000,114000,116000,116500,117000,124000,127000,134000,134600,139000,144000,148800,151999,152400,153222,154800,155000,157000,169000,174000,209000]}],"Hermès Kelly 25":[{"date":"2026-10-26","vr_median":1.2184,"vr_mean":1.1948,"n_listings":18,"price_median":140110.5,"msrp_used":115000,"currency":"CNY","prices":[78000,116000,118000,123000,125778,131111,131111,134999,137999,142222,143000,146000,148000,152222,156000,157999,163000,168888]},{"date":"2026-11-02","vr_median":1.0648,"vr_mean":1.1018,"n_listings":19,"price_median":122450,"msrp_used":115000,"currency":"CNY","prices":[97999,103556,106889,106889,110000,111340,116000,118000,121000,122450,123000,134666,137000,137000,142222,145778,146666,158000,168888]},{"date":"2026-11-09","vr_median":1.1372,"vr_mean":1.1276,"n_listings":26,"price_median":130777.0,"msrp_used":115000,"currency":"CNY","prices":[63000,86000,103556,106889,110000,111340,116000,118000,121000,122450,123000,125800,126888,134666,136499,137000,137000,140222,142222,145778,148888,149000,158000,164445,168888,175000]},{"date":"2026-11-16","vr_median":1.1957,"vr_mean":1.1599,"n_listings":19,"price_median":137500,"msrp_used":115000,"currency":"CNY","prices":[98499,104056,110500,111840,113500,121500,122950,124388,126278,137500,137500,140722,146278,146500,149388,156500,158499,158500,169388]},{"date":"2026-11-23","vr_median":1.1935,"vr_mean":1.1816,"n_listings":null,"price_median":137249.5,"msrp_used":115000,"currency":"CNY","interpolated":true,"_note":"Linear interpolation between Nov 16 and Nov 30 (no ZZER collection that week)"},{"date":"2026-11-30","vr_median":1.1913,"vr_mean":1.2032,"n_listings":21,"price_median":136999,"msrp_used":115000,"currency":"CNY","prices":[88500,98499,104056,120723,121500,125499,126300,126300,131611,135299,136999,142722,143500,149388,150500,152500,156500,164945,175500,176500,178500]},{"date":"2026-12-07","vr_median":1.0965,"vr_mean":1.0985,"n_listings":29,"price_median":126100,"msrp_used":115000,"currency":"CNY","prices":[63500,81834,86500,88500,104056,106500,110500,111840,113500,120723,121500,121500,122950,123499,126100,126300,131611,135299,136999,137500,138499,142500,142722,149388,150500,158500,164945,169388,176500]},{"date":"2026-12-14","vr_median":1.0852,"vr_mean":1.08,"n_listings":22,"price_median":124799.5,"msrp_used":115000,"currency":"CNY","prices":[63500,86500,88500,104056,106500,110500,111840,117500,120723,121500,123499,126100,126300,131611,135299,136999,137500,142722,149388,150500,164945,176500]},{"date":"2026-12-21","vr_median":1.041,"vr_mean":1.077,"n_listings":26,"price_median":119715.0,"msrp_used":115000,"currency":"CNY","prices":[63600,76040,78600,98599,98599,104156,109720,111600,113600,116600,116600,117600,118600,120830,122000,126378,137500,137600,138599,140822,156600,158600,158600,159640,169488,169600]},{"date":"2026-12-28","vr_median":1.1488,"vr_mean":1.1317,"n_listings":37,"price_median":132111,"msrp_used":115000,"currency":"CNY","prices":[64000,78999,79000,97000,98999,98999,104556,110120,112000,114000,114550,117000,117000,117900,118000,119000,122400,124000,132111,134600,137900,138000,138999,141222,148000,149888,151000,154660,157000,159000,159000,160040,164000,165445,169888,170000,177000]}],"Hermès Kelly 28":[{"date":"2026-10-26","vr_median":1.0139,"vr_mean":0.9814,"n_listings":12,"price_median":109499.5,"msrp_used":108000,"currency":"CNY","prices":[87500,92009,95000,97000,98000,108000,110999,111999,112400,113000,118000,127999]},{"date":"2026-11-02","vr_median":0.9244,"vr_mean":0.9497,"n_listings":14,"price_median":99835.5,"msrp_used":108000,"currency":"CNY","prices":[82999,87500,92009,95000,95999,97000,98672,100999,108000,110999,111335,114500,118000,123000]},{"date":"2026-11-09","vr_median":0.9352,"vr_mean":0.9579,"n_listings":25,"price_median":100999,"msrp_used":108000,"currency":"CNY","prices":[80544,82999,83800,85999,87500,92009,95000,97000,97888,98000,98672,100000,100999,107999,108000,110000,110999,111000,111335,111999,114500,117000,123000,127999,131999]},{"date":"2026-11-16","vr_median":0.9352,"vr_mean":0.9547,"n_listings":30,"price_median":100999.5,"msrp_used":108000,"currency":"CNY","prices":[70660,76055,81044,83499,86499,88000,92509,93500,95500,96499,97500,98500,98500,99172,100500,101499,110500,110500,110500,111500,111834,111835,112499,112900,115000,116055,118499,123500,132499,136055]},{"date":"2026-11-23","vr_median":0.9267,"vr_mean":0.9531,"n_listings":null,"price_median":100085.8,"msrp_used":108000,"currency":"CNY","interpolated":true,"_note":"Linear interpolation between Nov 16 and Nov 30 (no ZZER collection that week)"},{"date":"2026-11-30","vr_median":0.9183,"vr_mean":0.9516,"n_listings":19,"price_median":99172,"msrp_used":108000,"currency":"CNY","prices":[71139,84300,86509,88500,89499,95500,95500,97500,98500,99172,101499,104499,110500,111500,112900,115200,122000,132499,136055]},{"date":"2026-12-07","vr_median":0.9028,"vr_mean":0.9229,"n_listings":21,"price_median":97500,"msrp_used":108000,"currency":"CNY","prices":[61860,70660,71139,84499,86500,87166,87500,88499,89499,96278,97500,98500,99172,102500,110000,110500,116055,117166,131499,136055,150500]},{"date":"2026-12-14","vr_median":0.912,"vr_mean":0.9306,"n_listings":25,"price_median":98499,"msrp_used":108000,"currency":"CNY","prices":[63500,69000,71139,88499,89499,90750,91500,95500,95500,96278,96500,97500,98499,98500,99172,101499,107500,109700,110500,113000,113500,118499,128500,132499,136055]},{"date":"2026-12-21","vr_median":0.8924,"vr_mean":0.9386,"n_listings":21,"price_median":96378,"msrp_used":108000,"currency":"CNY","prices":[63600,69100,80264,87600,88599,89599,91600,92100,95600,95600,96378,96600,97600,101599,105300,106400,109800,110600,113600,136155,201000]},{"date":"2026-12-28","vr_median":0.8971,"vr_mean":0.9254,"n_listings":40,"price_median":96889.0,"msrp_used":108000,"currency":"CNY","prices":[58999,62501,64000,69500,80664,84999,87000,87000,87666,88000,88000,88999,89899,92000,92000,92500,96000,96000,96778,96778,97000,98000,99000,99672,101000,101999,104800,105700,106800,107000,108000,109000,111000,114000,114000,116555,129000,136555,137888,201400]}],"LV Neverfull MM":[{"date":"2026-10-26","vr_median":0.4513,"vr_mean":0.4624,"n_listings":9,"price_median":6815,"msrp_used":15100,"currency":"CNY","prices":[5091,5858,6610,6711,6815,6815,6840,7740,10360]},{"date":"2026-11-02","vr_median":0.4675,"vr_mean":0.4865,"n_listings":25,"price_median":7060,"msrp_used":15100,"currency":"CNY","prices":[5858,6215,6460,6497,6601,6815,6815,6840,6940,6940,7000,7060,7060,7160,7160,7210,7215,7248,7540,7740,7859,8140,8660,10260,10360]},{"date":"2026-11-09","vr_median":0.4742,"vr_mean":0.4795,"n_listings":23,"price_median":7160,"msrp_used":15100,"currency":"CNY","prices":[5560,5940,6340,6410,6615,6840,6940,6940,7040,7110,7140,7160,7240,7248,7360,7550,7740,7848,7910,8140,8388,8420,8660]},{"date":"2026-11-16","vr_median":0.4735,"vr_mean":0.4826,"n_listings":29,"price_median":7150,"msrp_used":15100,"currency":"CNY","prices":[5700,6030,6205,6549,6750,6790,6805,6805,6830,6849,6930,6930,6990,7050,7150,7150,7150,7200,7200,7205,7238,7500,7530,7700,7730,7838,8730,10350,10450]},{"date":"2026-11-23","vr_median":0.4662,"vr_mean":0.4707,"n_listings":null,"price_median":7040.0,"msrp_used":15100,"currency":"CNY","interpolated":true,"_note":"Linear interpolation between Nov 16 and Nov 30 (no ZZER collection that week)"},{"date":"2026-11-30","vr_median":0.4589,"vr_mean":0.4587,"n_listings":23,"price_median":6930,"msrp_used":15100,"currency":"CNY","prices":[5661,5730,5885,6350,6530,6605,6730,6750,6830,6830,6849,6930,7030,7185,7200,7230,7350,7382,7430,7530,7630,7800,7849]},{"date":"2026-12-07","vr_median":0.4529,"vr_mean":0.4896,"n_listings":35,"price_median":6839,"msrp_used":15100,"currency":"CNY","prices":[5611,5857,6000,6020,6090,6230,6340,6670,6695,6695,6728,6775,6795,6795,6820,6820,6820,6839,6839,6990,7228,7420,7420,7420,7720,7839,7975,8368,8440,8520,8740,9440,9720,10640,11439]},{"date":"2026-12-14","vr_median":0.4529,"vr_mean":0.4864,"n_listings":33,"price_median":6839,"msrp_used":15100,"currency":"CNY","prices":[5611,5657,5958,6090,6190,6239,6340,6640,6640,6695,6728,6775,6795,6820,6830,6839,6839,6839,6990,7120,7190,7228,7720,7839,7975,8020,8368,8520,8740,9440,9720,9839,11139]},{"date":"2026-12-21","vr_median":0.4508,"vr_mean":0.4559,"n_listings":26,"price_median":6807.5,"msrp_used":15100,"currency":"CNY","prices":[5457,5512,5567,5657,5911,6005,6100,6240,6249,6350,6650,6705,6785,6830,6849,6849,7130,7200,7238,7530,7730,7730,7985,8530,8750,9450]},{"date":"2026-12-28","vr_median":0.4564,"vr_mean":0.4763,"n_listings":59,"price_median":6892,"msrp_used":15100,"currency":"CNY","prices":[5192,5457,5457,5512,5657,5942,6030,6162,6162,6302,6411,6412,6412,6412,6447,6512,6567,6578,6578,6611,6700,6712,6712,6757,6767,6800,6811,6847,6892,6892,6911,6960,6960,7060,7160,7268,7268,7403,7412,7438,7460,7501,7680,7760,7879,7930,8015,8176,8180,8380,8408,8468,8480,8560,8730,8760,9480,9760,12179]}],"LV Speedy 25":[{"date":"2026-10-26","vr_median":0.6132,"vr_mean":0.642,"n_listings":20,"price_median":9260.0,"msrp_used":15100,"currency":"CNY","prices":[7160,7859,7860,7860,8044,8484,8648,8760,8859,9175,9345,9360,9459,9648,9759,9759,12260,12260,13560,15760],"_note":"Oct 26 replaced with Nov 2 Bandoulière set (Oct 26 sample of 7 was too noisy)"},{"date":"2026-11-02","vr_median":0.6132,"vr_mean":0.642,"n_listings":20,"price_median":9260.0,"msrp_used":15100,"currency":"CNY","prices":[7160,7859,7860,7860,8044,8484,8648,8760,8859,9175,9345,9360,9459,9648,9759,9759,12260,12260,13560,15760]},{"date":"2026-11-09","vr_median":0.6464,"vr_mean":0.6952,"n_listings":21,"price_median":9760,"msrp_used":15100,"currency":"CNY","prices":[7060,7160,7859,7860,7860,8859,9648,9648,9759,9759,9760,11560,11648,12060,12260,12260,12360,12648,13260,13560,13610]},{"date":"2026-11-16","vr_median":0.6872,"vr_mean":0.6905,"n_listings":22,"price_median":10377.0,"msrp_used":15100,"currency":"CNY","prices":[7050,8749,8750,8950,9550,9650,9650,9738,9738,9850,10238,10516,10738,10738,10849,11150,11650,11650,11950,12350,12738,13150]},{"date":"2026-11-23","vr_median":0.6348,"vr_mean":0.6541,"n_listings":null,"price_median":9585.2,"msrp_used":15100,"currency":"CNY","interpolated":true,"_note":"Linear interpolation between Nov 16 and Nov 30 (no ZZER collection that week)"},{"date":"2026-11-30","vr_median":0.5824,"vr_mean":0.6177,"n_listings":20,"price_median":8793.5,"msrp_used":15100,"currency":"CNY","prices":[6700,6849,7037,7450,7650,7849,7849,8250,8474,8738,8849,9449,9738,9810,10840,11150,11650,11850,12730,13638]},{"date":"2026-12-07","vr_median":0.6286,"vr_mean":0.6544,"n_listings":26,"price_median":9491.5,"msrp_used":15100,"currency":"CNY","prices":[7840,8024,8262,8420,8628,8640,8640,8640,8828,8839,9140,9239,9255,9728,9839,9839,9840,9840,10340,10640,10728,10830,11240,12229,13840,15600]},{"date":"2026-12-14","vr_median":0.6053,"vr_mean":0.6336,"n_listings":21,"price_median":9140,"msrp_used":15100,"currency":"CNY","prices":[6028,7707,8262,8420,8640,8640,8640,8720,8828,8839,9140,9239,9255,9728,9839,9839,10640,10728,10830,13340,15600]},{"date":"2026-12-21","vr_median":0.586,"vr_mean":0.6023,"n_listings":31,"price_median":8849,"msrp_used":15100,"currency":"CNY","prices":[4757,6450,6678,6850,7330,7449,7450,7805,7849,7849,8250,8350,8350,8474,8550,8849,8850,9050,9150,9265,9350,9810,9849,9849,9849,10738,10840,11850,12730,13838,15650]},{"date":"2026-12-28","vr_median":0.63,"vr_mean":0.6406,"n_listings":44,"price_median":9513.0,"msrp_used":15100,"currency":"CNY","prices":[6512,6740,6765,7080,7279,7530,7860,7879,7880,7980,8064,8280,8302,8380,8460,8868,8879,8880,8980,9295,9380,9480,9546,9546,9768,9768,9840,9879,9879,9879,9879,9880,10680,10768,10879,10880,11430,11880,12380,12760,13380,13868,14380,15740]}],"LV Pochette Métis":[{"date":"2026-10-26","vr_median":0.4473,"vr_mean":0.5031,"n_listings":16,"price_median":9260.0,"msrp_used":20700,"currency":"CNY","prices":[7860,8448,8660,8760,9000,9160,9260,9260,9260,9336,9360,9560,12660,13740,14540,17759]},{"date":"2026-11-02","vr_median":0.4473,"vr_mean":0.4953,"n_listings":26,"price_median":9260.0,"msrp_used":20700,"currency":"CNY","prices":[6819,7560,7860,7860,8448,8572,8748,8760,8760,8760,9000,9260,9260,9260,9336,9336,9342,9360,9560,12660,13260,13740,13965,14540,14760,17759]},{"date":"2026-11-09","vr_median":0.4473,"vr_mean":0.4774,"n_listings":36,"price_median":9260.0,"msrp_used":20700,"currency":"CNY","prices":[7560,7661,7860,7860,8159,8220,8448,8569,8572,8748,8760,8760,8760,8859,8860,9000,9160,9260,9260,9260,9336,9336,9342,9360,9360,9420,9440,9560,10048,11124,12660,13260,13965,14540,15660,17759]},{"date":"2026-11-16","vr_median":0.4555,"vr_mean":0.4833,"n_listings":28,"price_median":9429.0,"msrp_used":20700,"currency":"CNY","prices":[6758,7651,7850,8438,8650,8738,8850,8850,8850,9090,9350,9350,9350,9426,9432,9450,9510,9530,9650,10138,10350,11350,12350,12530,13150,13649,13855,13969]},{"date":"2026-11-23","vr_median":0.4536,"vr_mean":0.4922,"n_listings":null,"price_median":9389.5,"msrp_used":20700,"currency":"CNY","interpolated":true,"_note":"Linear interpolation between Nov 16 and Nov 30 (no ZZER collection that week)"},{"date":"2026-11-30","vr_median":0.4517,"vr_mean":0.5011,"n_listings":28,"price_median":9350.0,"msrp_used":20700,"currency":"CNY","prices":[7550,7809,7850,7850,8149,8350,8438,8650,8738,8849,8850,8850,8850,9350,9350,9426,9432,9450,9650,11214,12750,13150,13630,13649,13855,14430,14650,17649]},{"date":"2026-12-07","vr_median":0.4297,"vr_mean":0.4852,"n_listings":37,"price_median":8894,"msrp_used":20700,"currency":"CNY","prices":[6748,7540,7641,7699,7740,7840,7840,8139,8340,8359,8428,8552,8640,8728,8839,8840,8840,8840,8894,9340,9340,9416,9422,9440,9440,9500,9640,11204,12340,13340,13820,13832,14045,14159,14600,14620,17599]},{"date":"2026-12-14","vr_median":0.453,"vr_mean":0.4925,"n_listings":40,"price_median":9378.0,"msrp_used":20700,"currency":"CNY","prices":[7398,7540,7640,7641,7740,7829,7839,7840,7840,8340,8552,8640,8728,8839,8840,8840,8840,8894,9340,9340,9416,9422,9440,9440,9500,9520,9640,10340,11340,12340,12340,12520,13340,13820,13832,14045,14159,14600,14620,17599]},{"date":"2026-12-21","vr_median":0.4517,"vr_mean":0.494,"n_listings":27,"price_median":9350,"msrp_used":20700,"currency":"CNY","prices":[6550,7408,7839,7849,7850,7850,8150,8450,8650,8650,8738,8849,8850,9350,9350,9426,9432,9450,9650,12350,12850,13830,13855,14150,14430,14650,17649]},{"date":"2026-12-28","vr_median":0.457,"vr_mean":0.4946,"n_listings":36,"price_median":9459.0,"msrp_used":20700,"currency":"CNY","prices":[6612,7680,7681,7869,7880,7880,7880,8180,8480,8592,8680,8680,8879,8880,8934,9380,9380,9456,9462,9480,9480,9540,9560,9680,9880,10880,11380,12380,12560,13860,13872,14085,14199,14660,14880,17739]}],"LV Alma BB":[{"date":"2026-10-26","vr_median":0.4528,"vr_mean":0.471,"n_listings":16,"price_median":6837.0,"msrp_used":15100,"currency":"CNY","prices":[5260,5660,6310,6360,6360,6723,6759,6815,6859,6859,7060,7659,7840,7959,8759,10560]},{"date":"2026-11-02","vr_median":0.4646,"vr_mean":0.4732,"n_listings":24,"price_median":7015.0,"msrp_used":15100,"currency":"CNY","prices":[5660,5760,5760,6060,6310,6360,6360,6723,6759,6815,6859,6970,7060,7159,7259,7360,7559,7726,7828,7840,7959,8410,8659,10260]},{"date":"2026-11-09","vr_median":0.4646,"vr_mean":0.4677,"n_listings":38,"price_median":7015.0,"msrp_used":15100,"currency":"CNY","prices":[5360,5440,5660,5710,5760,6060,6260,6310,6360,6360,6360,6360,6526,6723,6740,6815,6859,6859,6970,7060,7159,7259,7260,7359,7360,7459,7549,7559,7659,7726,7828,7840,7860,7959,8410,8859,9110,9625]},{"date":"2026-11-16","vr_median":0.4639,"vr_mean":0.4738,"n_listings":30,"price_median":7005.0,"msrp_used":15100,"currency":"CNY","prices":[5212,5750,5770,6159,6350,6350,6350,6350,6350,6516,6713,6805,6820,6849,6960,7050,7238,7249,7250,7350,7449,7449,7649,7716,7818,7830,7949,8400,9715,11219]},{"date":"2026-11-23","vr_median":0.4587,"vr_mean":0.465,"n_listings":null,"price_median":6927.0,"msrp_used":15100,"currency":"CNY","interpolated":true,"_note":"Linear interpolation between Nov 16 and Nov 30 (no ZZER collection that week)"},{"date":"2026-11-30","vr_median":0.4536,"vr_mean":0.4563,"n_listings":29,"price_median":6849,"msrp_used":15100,"currency":"CNY","prices":[4712,4962,5211,5770,5849,6149,6350,6350,6350,6350,6449,6516,6805,6849,6849,6960,7050,7050,7249,7350,7370,7449,7549,7716,7818,7949,8400,8650,9715]},{"date":"2026-12-07","vr_median":0.4424,"vr_mean":0.4659,"n_listings":42,"price_median":6679.5,"msrp_used":15100,"currency":"CNY","prices":[4712,4962,5211,5212,5412,5712,5832,5867,5911,5912,5912,6000,6045,6290,6340,6340,6340,6439,6439,6506,6620,6739,6839,6840,7040,7040,7369,7539,7640,7839,7839,7939,8340,8390,8439,8540,8839,9139,9360,9439,9650,10640]},{"date":"2026-12-14","vr_median":0.445,"vr_mean":0.4559,"n_listings":47,"price_median":6720,"msrp_used":15100,"currency":"CNY","prices":[4691,4812,4911,4962,5412,5492,5612,5712,5762,5800,5832,5940,5961,6340,6340,6340,6340,6439,6458,6506,6506,6520,6540,6720,6728,6740,6820,6839,6950,7040,7239,7240,7240,7439,7539,7540,7706,7740,7808,7839,7939,8390,8439,9190,9640,9705,11840]},{"date":"2026-12-21","vr_median":0.447,"vr_mean":0.4469,"n_listings":33,"price_median":6750,"msrp_used":15100,"currency":"CNY","prices":[4712,4812,4962,5211,5712,5832,5950,5971,6350,6350,6350,6350,6449,6516,6516,6630,6750,6830,6849,6960,7050,7249,7250,7250,7370,7449,7549,7716,7818,7849,7949,8400,9715]},{"date":"2026-12-28","vr_median":0.4312,"vr_mean":0.4344,"n_listings":65,"price_median":6511,"msrp_used":15100,"currency":"CNY","prices":[4691,4712,4812,4911,4962,5012,5192,5211,5412,5412,5412,5467,5492,5711,5711,5712,5762,5800,5832,5911,5912,5930,6033,6063,6072,6192,6192,6262,6311,6412,6412,6504,6511,6578,6578,6578,6578,6600,6692,6712,6778,6800,6827,6892,6908,6960,6990,7080,7279,7280,7280,7400,7579,7746,7768,7848,7879,7880,7979,8180,8430,8468,8879,9230,9745]}]};
+let RESALE_V2_DATA={US:{},EU:{},CN:{},ZZ:ZZER_RESALE};
+
+async function loadResaleData(){
+  try{
+    const[usRes,euRes,cnRes]=await Promise.all([fetch(RESALE_V2_BASE+REGION_FILES.US),fetch(RESALE_V2_BASE+REGION_FILES.EU),fetch(RESALE_V2_BASE+REGION_FILES.CN)]);
+    if(!usRes.ok||!euRes.ok||!cnRes.ok)throw new Error('Fetch failed');
+    const[usData,euData,cnData]=await Promise.all([usRes.json(),euRes.json(),cnRes.json()]);
+    RESALE_V2_DATA={US:usData,EU:euData,CN:cnData,ZZ:ZZER_RESALE};
+    await loadLvmhPrice();
+    wirePriceToggle('idxPriceToggle',()=>{const b=document.getElementById('brandGroupSelector');buildIndexChart(b?b.value:'hermes');});
+    wirePriceToggle('mdPriceToggle',()=>{const s=document.getElementById('modelSelector');renderModelDetail(s?s.value:RESALE_V2_MODELS[0]);});
+    function latestDate(dataObj){const dates=[];Object.values(dataObj).forEach(arr=>{if(arr&&arr.length)dates.push(arr[arr.length-1].date);});return dates.sort().pop()||'';}
+    function fmtDate(iso){return iso?new Date(iso+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'n/a';}
+    const dates={US:latestDate(usData),EU:latestDate(euData),CN:latestDate(cnData)};
+    const oldestFmt=Object.values(dates).filter(Boolean).sort()[0];
+    const sub=document.getElementById('resaleSectionSub');
+    if(sub)sub.textContent=`Value retention across 6 tracked models · Rebag (US) · Vestiaire Collective (EU) · Xianyu/Goofish + ZZER (China) · US: ${fmtDate(dates.US)} · EU: ${fmtDate(dates.EU)} · China Xianyu: ${fmtDate(dates.CN)} · China ZZER: ${fmtDate(latestDate(ZZER_RESALE))}`;
+    const badge=document.getElementById('indexStalenessBadge');
+    if(badge){if(!oldestFmt){badge.innerHTML='';}else{const days=Math.floor((Date.now()-new Date(oldestFmt+'T12:00:00').getTime())/86400000);if(days>14)badge.innerHTML=`<div class="signal-badge red" style="margin-top:6px;">🔴 Stale — ${days} days since oldest region update</div>`;else if(days>8)badge.innerHTML=`<div class="signal-badge yellow" style="margin-top:6px;">⚠ ${days} days since oldest region update</div>`;else badge.innerHTML='';}}
+    const brandSel=document.getElementById('brandGroupSelector');
+    if(brandSel&&!brandSel._wired){brandSel.addEventListener('change',()=>renderIndexPanel(brandSel.value));brandSel._wired=true;}
+    renderIndexPanel(brandSel?brandSel.value:'hermes');
+    const sel=document.getElementById('modelSelector');
+    if(sel&&!sel._wired){sel.addEventListener('change',()=>renderModelDetail(sel.value));sel._wired=true;}
+    renderModelDetail(sel?sel.value:RESALE_V2_MODELS[0]);
+    // Init price evolution panel after data loads
+    initPriceEvolutionPanel();
+    if(typeof renderCorrelation==='function'&&typeof currentPeriod!=='undefined')renderCorrelation();
+  }catch(err){
+    console.error('Resale v2 load error:',err);
+    const errRow=`<tr><td colspan="5" style="text-align:center;color:#e05c4a;padding:14px;font-size:11px;">Could not load resale data</td></tr>`;
+    document.getElementById('resaleIndexTableBody').innerHTML=errRow;
+    document.getElementById('modelDetailTableBody').innerHTML=errRow;
   }
 }
-load();
+
+const BRAND_GROUPS={hermes:['Hermès Birkin 25','Hermès Birkin 30','Hermès Kelly 25','Hermès Kelly 28'],lvdior:['LV Neverfull MM','LV Speedy 25','LV Pochette Métis','LV Alma BB']};
+const BRAND_GROUP_LABELS={hermes:'Hermès (Birkin 25/30, Kelly 25/28)',lvdior:'Louis Vuitton (Neverfull MM, Speedy 25, Pochette Métis, Alma BB)'};
+function computeRegionIndex(regionData,modelFilter){const byDate={};Object.entries(regionData||{}).forEach(([model,history])=>{if(modelFilter&&!modelFilter.includes(model))return;(history||[]).forEach(entry=>{if(entry.vr_median==null)return;byDate[entry.date]=byDate[entry.date]||{sum:0,n:0};byDate[entry.date].sum+=entry.vr_median;byDate[entry.date].n+=1;});});return Object.keys(byDate).sort().map(date=>({date,avg:byDate[date].sum/byDate[date].n,nModels:byDate[date].n}));}
+
+let indexChartInstance=null;
+
+// ── LVMH SHARE PRICE OVERLAY (EPA: MC, EUR) — daily closes from data_v2/lvmh_price.json (GitHub Action) ──
+let LVMH_PRICES=[];
+async function loadLvmhPrice(){try{const r=await fetch(RESALE_V2_BASE+'lvmh_price.json');if(!r.ok)throw new Error(r.status);const j=await r.json();LVMH_PRICES=(j.prices||[]).filter(p=>p&&p.close!=null).sort((a,b)=>a.date.localeCompare(b.date));}catch(e){console.warn('LVMH price not available:',e);LVMH_PRICES=[];}}
+// Snapshots are scraped early Monday (before Paris opens), so each point uses the last close BEFORE the snapshot date.
+function lvmhPriceBefore(iso){let best=null;for(const p of LVMH_PRICES){if(p.date<iso)best=p;else break;}if(!best)return null;return (new Date(iso+'T12:00:00')-new Date(best.date+'T12:00:00'))/86400000<=7?best:null;}
+function lvmhPriceOn(toggleId){const el=document.getElementById(toggleId);return !!(el&&el.checked&&LVMH_PRICES.length);}
+function lvmhPriceDataset(dates){const pts=dates.map(lvmhPriceBefore);return{type:'line',label:'LVMH share price (€)',data:pts.map(p=>p?p.close:null),_priceDates:pts.map(p=>p?p.date:null),_noLabel:true,yAxisID:'yPrice',borderColor:'rgba(110,160,210,0.75)',borderWidth:1.5,backgroundColor:'rgba(160,200,240,0.25)',fill:'start',pointRadius:0,pointHoverRadius:4,pointHitRadius:8,pointBackgroundColor:'rgba(110,160,210,0.95)',tension:0.3,spanGaps:true,order:99};}
+function lvmhPriceAxis(ds){const v=ds.data.filter(x=>x!=null);if(!v.length)return{display:false};const lo=Math.min(...v),hi=Math.max(...v),r=Math.max(hi-lo,lo*0.03);return{position:'right',min:Math.floor((lo-r*0.9)/5)*5,max:Math.ceil((hi+r*0.3)/5)*5,grid:{drawOnChartArea:false},ticks:{color:'#7aa6d1',font:{size:9},maxTicksLimit:5,callback:x=>'€'+x.toFixed(0)},title:{display:true,text:'LVMH (€)',color:'#7aa6d1',font:{size:8}}};}
+function lvmhPriceTip(ctx){const d=ctx.dataset._priceDates[ctx.dataIndex];return ` LVMH (EPA: MC): €${ctx.parsed.y.toFixed(2)}${d?' · close '+new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):''}`;}
+function wirePriceToggle(id,rerender){const el=document.getElementById(id);if(!el||el._wired)return;el._wired=true;el.addEventListener('change',()=>{const n=document.getElementById(id+'Note');if(n)n.textContent=(el.checked&&!LVMH_PRICES.length)?' — price data not available yet':'';rerender();});}
+
+function drawPointLabels(chart){
+  const c=chart.ctx;
+  const area=chart.chartArea;
+  const GAP=15; // min vertical gap between labels (px)
+  const labels=[];
+  chart.data.datasets.forEach(function(ds,i){
+    const meta=chart.getDatasetMeta(i);
+    if(meta.hidden||ds._noLabel)return;
+    meta.data.forEach(function(pt,j){
+      const v=ds.data[j];
+      if(v==null)return;
+      // Near right edge? align right so text doesn't clip
+      const nearRight=(pt.x>area.right-5);
+      labels.push({x:pt.x,y:pt.y,v:v,color:ds.borderColor,nearRight:nearRight});
+    });
+  });
+  // Group by x column, sort bottom→top, stack labels upward
+  const byX={};
+  labels.forEach(function(l){
+    const key=Math.round(l.x);
+    if(!byX[key])byX[key]=[];
+    byX[key].push(l);
+  });
+  Object.values(byX).forEach(function(group){
+    group.sort(function(a,b){return b.y-a.y;}); // lowest y value first
+    let lastTy=Infinity;
+    group.forEach(function(l){
+      let ty=l.y-6; // ~2mm above the dot
+      if(lastTy-ty<GAP) ty=lastTy-GAP;
+      ty=Math.max(area.top+8,ty);
+      lastTy=ty;
+      l.ty=ty;
+    });
+  });
+  // Mark last point per dataset
+  const lastX={};
+  labels.forEach(function(l){if(!lastX[l.color]||l.x>lastX[l.color])lastX[l.color]=l.x;});
+  labels.forEach(function(l){l.isLast=(l.x===lastX[l.color]);});
+  labels.forEach(function(l){
+    if(l.x<area.left||l.x>area.right+2)return;
+    if(l.ty<area.top-2||l.ty>area.bottom)return;
+    c.save();
+    c.font='700 10px Inter,sans-serif';
+    c.fillStyle=l.color;
+    // Last point: align right and offset left so text stays inside canvas
+    const isEdge=l.isLast&&(l.x>area.right-40);
+    c.textAlign=isEdge?'right':'center';
+    c.textBaseline='bottom';
+    const xOff=isEdge?-6:0;
+    c.fillText(l.v.toFixed(2)+'x',l.x+xOff,l.ty);
+    c.restore();
+  });
+}
+function buildIndexChart(brandGroup){const models=BRAND_GROUPS[brandGroup];const usIdx=computeRegionIndex(RESALE_V2_DATA.US,models);const euIdx=computeRegionIndex(RESALE_V2_DATA.EU,models);const cnIdx=computeRegionIndex(RESALE_V2_DATA.CN,models);const zzIdx=computeRegionIndex(RESALE_V2_DATA.ZZ,models);const allDates=Array.from(new Set([...usIdx,...euIdx,...cnIdx,...zzIdx].map(d=>d.date))).sort();function seriesFor(idx){const map={};idx.forEach(d=>map[d.date]=d.avg);return allDates.map(d=>map[d]!=null?+(map[d]).toFixed(4):null);}
+const ctx=document.getElementById('resaleIndexChart');if(indexChartInstance)indexChartInstance.destroy();const _idxDs=[{label:'USA',data:seriesFor(usIdx),borderColor:REGION_COLORS_V2.US,backgroundColor:REGION_COLORS_V2.US+'22',borderWidth:2,pointRadius:4,pointHoverRadius:6,tension:0.25,fill:false,spanGaps:true},{label:'Europe',data:seriesFor(euIdx),borderColor:REGION_COLORS_V2.EU,backgroundColor:REGION_COLORS_V2.EU+'22',borderWidth:2,pointRadius:4,pointHoverRadius:6,tension:0.25,fill:false,spanGaps:true},{label:'China · Xianyu ⚠',data:seriesFor(cnIdx),borderColor:REGION_COLORS_V2.CN,backgroundColor:REGION_COLORS_V2.CN+'22',borderWidth:2,pointRadius:4,pointHoverRadius:6,tension:0.25,fill:false,spanGaps:true,borderDash:[5,4]},{label:'China · ZZER',data:seriesFor(zzIdx),borderColor:REGION_COLORS_V2.ZZ,backgroundColor:REGION_COLORS_V2.ZZ+'22',borderWidth:2,pointRadius:4,pointHoverRadius:6,tension:0.25,fill:false,spanGaps:true}];_idxDs.forEach(d=>{d.yAxisID=d.yAxisID||'y';});const _idxPrice=lvmhPriceOn('idxPriceToggle');if(_idxPrice)_idxDs.push(lvmhPriceDataset(allDates));indexChartInstance=new Chart(ctx,{type:'line',data:{labels:allDates,datasets:_idxDs},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#ffffff',borderColor:'#d0d5dd',borderWidth:1,padding:10,titleColor:'#1a1a2e',bodyColor:'#344054',callbacks:{label:ctx=>ctx.dataset._noLabel?(ctx.parsed.y==null?null:lvmhPriceTip(ctx)):ctx.parsed.y==null?` ${ctx.dataset.label}: no data`:` ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)}x avg VR`}}},interaction:_idxPrice?{mode:'index',intersect:false}:undefined,layout:{padding:{top:20,right:36}},scales:{...(_idxPrice?{yPrice:lvmhPriceAxis(_idxDs[_idxDs.length-1])}:{}),x:{grid:{color:'rgba(0,0,0,0.08)'},ticks:{color:'#667085',font:{size:9}}},y:{grid:{color:'rgba(0,0,0,0.08)'},ticks:{color:'#667085',font:{size:9},callback:v=>+(v).toFixed(2)+'x'},afterDataLimits:function(axis){axis.max=axis.max+((axis.max-axis.min)*0.18);axis.min=axis.min-((axis.max-axis.min)*0.04);}}},animation:{onComplete:function(){drawPointLabels(this);}}}});}
+
+function buildIndexTable(brandGroup){const models=BRAND_GROUPS[brandGroup];const nTotal=models.length;const regions=[{key:'US',name:'USA',source:'Rebag'},{key:'EU',name:'Europe',source:'Vestiaire Collective'},{key:'CN',name:'China · Xianyu ⚠',source:'Xianyu / Goofish'},{key:'ZZ',name:'China · ZZER',source:'ZZER 只二 (authenticated)'}];let rows='';let latestDateOverall='';regions.forEach(r=>{const idx=computeRegionIndex(RESALE_V2_DATA[r.key],models);const latest=idx[idx.length-1];const dotStyle=`display:inline-block;width:8px;height:8px;border-radius:50%;background:${REGION_COLORS_V2[r.key]};margin-right:5px;flex-shrink:0;`;if(!latest){rows+=`<tr><td><span style="${dotStyle}"></span>${r.name}</td><td colspan="2" style="color:var(--text-muted)">No data</td><td style="color:var(--text-muted)">${r.source}</td></tr>`;}else{rows+=`<tr><td><span style="${dotStyle}"></span>${r.name}</td><td class="vr-val">${(latest.avg).toFixed(2)}x</td><td style="color:var(--text-muted)">${latest.nModels} / ${nTotal}</td><td style="color:var(--text-muted)">${r.source}</td></tr>`;if(latest.date>latestDateOverall)latestDateOverall=latest.date;}});document.getElementById('resaleIndexTableBody').innerHTML=rows;const title=document.getElementById('indexSnapshotTitle');if(title)title.textContent=`Latest Snapshot · ${latestDateOverall?new Date(latestDateOverall+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—'}`;}
+
+// Data-quality notes shown under the index subtitle (per brand view). Edit or blank out once resolved.
+const INDEX_DATA_NOTES={
+  hermes:'⚠ <strong>USA (Rebag), Nov 23 – Dec 7: source glitch.</strong> Kelly 25/28 missing and Birkins thinly sampled (2–7 listings), so the USA average covers only 2 of 4 models those weeks. The Dec 14 jump to ~1.8x is the return to full coverage (confirmed Dec 21) — not a market move.',
+  lvdior:'⚠ <strong>USA (Rebag), Nov 23 – Dec 7: source glitch.</strong> Rebag returned an atypical listing set (e.g. Neverfull ~1.1x vs ~0.77x before). The Dec 14 drop to ~0.8x is the return to normal data (confirmed Dec 21) — not a market move.'
+};
+function renderIndexPanel(brandGroup){const _n=document.getElementById('indexDataNote');if(_n){const t=INDEX_DATA_NOTES[brandGroup]||'';_n.innerHTML=t;_n.style.display=t?'block':'none';}document.getElementById('indexPanelTitle').textContent=brandGroup==='hermes'?'Resale Value Retention Index — Hermès — By Region':'Resale Value Retention Index — Louis Vuitton — By Region';document.getElementById('indexPanelSubtitle').textContent=`Average VR — ${BRAND_GROUP_LABELS[brandGroup]}`;buildIndexChart(brandGroup);buildIndexTable(brandGroup);}
+
+let modelChartInstance=null;
+const MSRP_REF={'Hermès Birkin 25':{US:13500,EU:9600,CN:115000},'Hermès Birkin 30':{US:14900,EU:10600,CN:125000},'Hermès Kelly 25':{US:13700,EU:9600,CN:115000},'Hermès Kelly 28':{US:14400,EU:10100,CN:108000},'LV Neverfull MM':{US:2240,EU:1550,CN:15100},'LV Speedy 25':{US:1980,EU:1650,CN:15100},'LV Pochette Métis':{US:2840,EU:2300,CN:20700},'LV Alma BB':{US:2000,EU:1650,CN:15100}};
+Object.values(MSRP_REF).forEach(o=>{o.ZZ=o.CN;});
+const VR_PLAUSIBLE_MIN=0.40,VR_PLAUSIBLE_MAX=3.00;
+
+function renderModelDetail(model){const regions=[{key:'US',name:'USA'},{key:'EU',name:'Europe'},{key:'CN',name:'China · Xianyu ⚠'},{key:'ZZ',name:'China · ZZER'}];const allDates=new Set();regions.forEach(r=>{const h=(RESALE_V2_DATA[r.key]&&RESALE_V2_DATA[r.key][model])||[];h.forEach(e=>allDates.add(e.date));});const sortedDates=Array.from(allDates).sort();const datasets=regions.map(r=>{const h=(RESALE_V2_DATA[r.key]&&RESALE_V2_DATA[r.key][model])||[];const byDate={};h.forEach(e=>byDate[e.date]=e.vr_median);const data=sortedDates.map(d=>byDate[d]!=null?+(byDate[d]).toFixed(4):null);return{label:r.name,data,borderColor:REGION_COLORS_V2[r.key],backgroundColor:REGION_COLORS_V2[r.key]+'22',borderWidth:2,pointRadius:4,pointHoverRadius:6,tension:0.25,fill:false,spanGaps:true,borderDash:r.key==='CN'?[5,4]:undefined};});datasets.forEach(d=>{d.yAxisID=d.yAxisID||'y';});const _mdPrice=lvmhPriceOn('mdPriceToggle');if(_mdPrice)datasets.push(lvmhPriceDataset(sortedDates));const ctx=document.getElementById('modelDetailChart');if(modelChartInstance)modelChartInstance.destroy();modelChartInstance=new Chart(ctx,{type:'line',data:{labels:sortedDates,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'bottom',labels:{color:'#667085',font:{size:9},boxWidth:10,padding:8}},tooltip:{backgroundColor:'#ffffff',borderColor:'#d0d5dd',borderWidth:1,padding:10,titleColor:'#1a1a2e',bodyColor:'#344054',callbacks:{label:ctx=>ctx.dataset._noLabel?(ctx.parsed.y==null?null:lvmhPriceTip(ctx)):ctx.parsed.y==null?` ${ctx.dataset.label}: no data`:` ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)}x VR`}}},interaction:_mdPrice?{mode:'index',intersect:false}:undefined,layout:{padding:{top:20,right:36}},scales:{...(_mdPrice?{yPrice:lvmhPriceAxis(datasets[datasets.length-1])}:{}),x:{grid:{color:'rgba(0,0,0,0.08)'},ticks:{color:'#667085',font:{size:9}}},y:{grid:{color:'rgba(0,0,0,0.08)'},ticks:{color:'#667085',font:{size:9},callback:v=>+(v).toFixed(2)+'x'},afterDataLimits:function(axis){axis.max=axis.max+((axis.max-axis.min)*0.18);axis.min=axis.min-((axis.max-axis.min)*0.04);}}},animation:{onComplete:function(){drawPointLabels(this);}}}});
+let rows='';let latestDateOverall='';const anomalies=[];regions.forEach(r=>{const h=(RESALE_V2_DATA[r.key]&&RESALE_V2_DATA[r.key][model])||[];const last=h.length?h[h.length-1]:null;const dotStyle=`display:inline-block;width:8px;height:8px;border-radius:50%;background:${REGION_COLORS_V2[r.key]};margin-right:5px;flex-shrink:0;`;const msrp=MSRP_REF[model]?MSRP_REF[model][r.key]:null;const currSymbol=r.key==='US'?'$':r.key==='EU'?'€':'¥';const msrpCell=msrp!=null?`${currSymbol}${msrp.toLocaleString()}`:'—';if(!last||last.vr_median==null){const note=(last&&last._caveat)?last._caveat:'No data yet';rows+=`<tr><td><span style="${dotStyle}"></span>${r.name}</td><td style="color:var(--text-muted)">${msrpCell}</td><td colspan="4" style="color:var(--text-muted);font-size:10px;">${note}</td></tr>`;}else{const vr=last.vr_median;const isAnomaly=vr<VR_PLAUSIBLE_MIN||vr>VR_PLAUSIBLE_MAX;if(isAnomaly)anomalies.push(`${r.name} (${(vr).toFixed(2)}x VR)`);const vrStyle=isAnomaly?'color:#c0392b;font-weight:700;':'';rows+=`<tr><td><span style="${dotStyle}"></span>${r.name}</td><td style="color:var(--text-muted)">${msrpCell}</td><td style="color:var(--text-muted)">${currSymbol}${last.price_median!=null?Math.round(last.price_median).toLocaleString():'—'}</td><td class="vr-val" style="${vrStyle}">${(vr).toFixed(2)}x${isAnomaly?' ⚠':''}</td><td style="color:var(--text-muted)">${last.n_listings!=null?last.n_listings:'—'}</td></tr>`;if(last.date>latestDateOverall)latestDateOverall=last.date;}});document.getElementById('modelDetailTableBody').innerHTML=rows;const flagEl=document.getElementById('modelAnomalyFlag');if(flagEl)flagEl.innerHTML=anomalies.length?`<div class="signal-badge red" style="margin-top:10px;">🔴 Flagged for validation — ${anomalies.join('; ')}: VR outside plausible 0.40x–3.00x range.</div>`:'';const title=document.getElementById('modelSnapshotTitle');if(title)title.textContent=`Latest Snapshot · ${model} · ${latestDateOverall?new Date(latestDateOverall+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—'}`;}
+
+// ── PANEL 3: RESALE PRICE vs RETAIL PRICE — HISTORICAL EVOLUTION ──────────────
+const HERMES_MODELS=['Hermès Birkin 25','Hermès Birkin 30','Hermès Kelly 25','Hermès Kelly 28'];
+const LV_MODELS=['LV Neverfull MM','LV Speedy 25','LV Pochette Métis','LV Alma BB'];
+const CURRENCY_SYMBOL={US:'$',EU:'€',CN:'¥',ZZ:'¥'};
+let priceEvolutionChartInstance=null;
+
+function getPriceEvolutionData(modelKey,region){
+  const currSymbol=CURRENCY_SYMBOL[region]||'';
+  function historyFor(model){return(RESALE_V2_DATA[region]&&RESALE_V2_DATA[region][model])||[];}
+  if(modelKey==='avg_hermes'||modelKey==='avg_lv'){
+    const models=modelKey==='avg_hermes'?HERMES_MODELS:LV_MODELS;
+    const label=modelKey==='avg_hermes'?'Avg. Hermès':'Avg. Louis Vuitton';
+    const allDates=new Set();models.forEach(m=>historyFor(m).forEach(e=>allDates.add(e.date)));
+    const dates=Array.from(allDates).sort();
+    const resalePrices=dates.map(d=>{let sum=0,n=0;models.forEach(m=>{const entry=historyFor(m).find(e=>e.date===d);if(entry&&entry.price_median!=null){sum+=entry.price_median;n++;}});return n>0?+(sum/n).toFixed(0):null;});
+    const retailPrices=dates.map(d=>{let sum=0,n=0;models.forEach(m=>{const entry=historyFor(m).find(e=>e.date===d);if(entry&&entry.msrp_used!=null){sum+=entry.msrp_used;n++;}});return n>0?+(sum/n).toFixed(0):null;});
+    return{dates,resalePrices,retailPrices,currSymbol,label};
+  }else{
+    const history=historyFor(modelKey);
+    const dates=history.map(e=>e.date);
+    const resalePrices=history.map(e=>e.price_median!=null?+e.price_median.toFixed(0):null);
+    const retailPrices=history.map(e=>e.msrp_used!=null?+e.msrp_used.toFixed(0):null);
+    return{dates,resalePrices,retailPrices,currSymbol,label:modelKey};
+  }
+}
+
+function renderPriceEvolutionKpis(data){
+  const{dates,resalePrices,retailPrices,currSymbol}=data;
+  const container=document.getElementById('priceEvolutionKpis');
+  if(!container)return;
+  const lastIdx=dates.length-1;
+  const lastResale=resalePrices[lastIdx];
+  const lastRetail=retailPrices[lastIdx];
+  const lastDate=dates[lastIdx]?new Date(dates[lastIdx]+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—';
+  const vr=(lastResale!=null&&lastRetail!=null&&lastRetail>0)?(lastResale/lastRetail*100).toFixed(1):null;
+  const vrColor=vr>100?'#2e9e6b':'#c0392b';
+  const prevResale=resalePrices.length>1?resalePrices[lastIdx-1]:null;
+  const wow=(lastResale!=null&&prevResale!=null&&prevResale>0)?((lastResale-prevResale)/prevResale*100).toFixed(1):null;
+  const wowColor=wow>0?'#2e9e6b':'#c0392b';
+  const wowSign=wow>0?'▲ +':'▼ ';
+  container.innerHTML=`
+    <div style="background:var(--bg);border:1px solid var(--border-light);border-radius:9px;padding:14px 16px;">
+      <div style="font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">Latest Resale Price (median)</div>
+      <div style="font-size:22px;font-weight:600;color:var(--accent-light);">${lastResale!=null?currSymbol+lastResale.toLocaleString():'—'}</div>
+      <div style="font-size:10px;color:var(--text-muted);margin-top:3px;">${lastDate}</div>
+    </div>
+    <div style="background:var(--bg);border:1px solid var(--border-light);border-radius:9px;padding:14px 16px;">
+      <div style="font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">Retail Price (MSRP)</div>
+      <div style="font-size:22px;font-weight:600;color:var(--accent);">${lastRetail!=null?currSymbol+lastRetail.toLocaleString():'—'}</div>
+      <div style="font-size:10px;color:var(--text-muted);margin-top:3px;">Current reference</div>
+    </div>
+    <div style="background:var(--bg);border:1px solid var(--border-light);border-radius:9px;padding:14px 16px;">
+      <div style="font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">Value Retention · WoW Δ</div>
+      <div style="font-size:22px;font-weight:600;color:${vrColor};">${vr!=null?(vr/100).toFixed(2)+'x':'—'}</div>
+      <div style="font-size:10px;color:${wowColor};margin-top:3px;">${wow!=null?wowSign+Math.abs(wow)+'% vs prev week':'First data point'}</div>
+    </div>`;
+}
+
+function renderPriceEvolutionChart(){
+  const modelKey=document.getElementById('priceEvolutionModelSelector')?.value;
+  const region=document.getElementById('priceEvolutionRegionSelector')?.value;
+  if(!modelKey||!region)return;
+  const data=getPriceEvolutionData(modelKey,region);
+  const{dates,resalePrices,retailPrices,currSymbol}=data;
+  renderPriceEvolutionKpis(data);
+  const ctx=document.getElementById('priceEvolutionChart');
+  if(!ctx)return;
+  if(priceEvolutionChartInstance)priceEvolutionChartInstance.destroy();
+  if(!dates.length){
+    document.getElementById('priceEvolutionKpis').innerHTML='<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:20px;font-size:11px;">No data available for this selection yet.</div>';
+    return;
+  }
+  const conditionalFillPlugin={
+    id:'conditionalFill',
+    afterDraw(chart){
+      const{ctx:c,chartArea,scales}=chart;
+      if(!chartArea)return;
+      const scaleX=scales.x, scaleY=scales.y;
+      if(!scaleX||!scaleY)return;
+      const resaleDs=chart.data.datasets[0].data;
+      const retailDs=chart.data.datasets[1].data;
+      if(!resaleDs||!retailDs||resaleDs.length<2)return;
+      c.save();
+      c.beginPath();
+      c.rect(chartArea.left,chartArea.top,chartArea.width,chartArea.height);
+      c.clip();
+      for(let i=0;i<resaleDs.length-1;i++){
+        const r0=resaleDs[i], t0=retailDs[i];
+        const r1=resaleDs[i+1], t1=retailDs[i+1];
+        if(r0==null||t0==null||r1==null||t1==null)continue;
+        const x0=scaleX.getPixelForValue(i);
+        const x1=scaleX.getPixelForValue(i+1);
+        const yr0=scaleY.getPixelForValue(r0);
+        const yt0=scaleY.getPixelForValue(t0);
+        const yr1=scaleY.getPixelForValue(r1);
+        const yt1=scaleY.getPixelForValue(t1);
+        // resale > retail → green; resale < retail → red
+        const aboveRetail=(r0>t0&&r1>t1);
+        c.beginPath();
+        c.moveTo(x0,yr0); c.lineTo(x1,yr1);
+        c.lineTo(x1,yt1); c.lineTo(x0,yt0);
+        c.closePath();
+        c.fillStyle=aboveRetail?'rgba(46,158,107,0.12)':'rgba(192,57,43,0.08)';
+        c.fill();
+      }
+      c.restore();
+    }
+  };
+
+  priceEvolutionChartInstance=new Chart(ctx,{
+    type:'line',
+    data:{labels:dates,datasets:[
+      {label:'Resale Price (median)',data:resalePrices,borderColor:'#e8a020',backgroundColor:'transparent',borderWidth:2.5,pointRadius:5,pointHoverRadius:7,tension:0.25,spanGaps:true,fill:{target:1,above:'rgba(46,158,107,0.14)',below:'rgba(192,57,43,0.12)'}},
+      {label:'Retail Price (MSRP)',data:retailPrices,borderColor:'rgba(27,58,92,0.55)',backgroundColor:'transparent',borderWidth:2,borderDash:[7,4],pointRadius:4,pointHoverRadius:6,pointBackgroundColor:'rgba(27,58,92,0.55)',pointBorderColor:'rgba(27,58,92,0.55)',tension:0,fill:false,spanGaps:true}
+    ]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:true,position:'bottom',labels:{color:'#667085',font:{size:9},boxWidth:12,padding:10}},
+        tooltip:{backgroundColor:'#ffffff',borderColor:'#d0d5dd',borderWidth:1,padding:10,titleColor:'#1a1a2e',bodyColor:'#344054',callbacks:{
+          title:items=>{const d=items[0]?.label;return d?new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):d;},
+          label:ctx=>{const v=ctx.parsed.y;if(v==null)return` ${ctx.dataset.label}: no data`;return` ${ctx.dataset.label}: ${currSymbol}${v.toLocaleString()}`;},
+          afterBody:items=>{const resale=items.find(i=>i.datasetIndex===0)?.parsed.y;const retail=items.find(i=>i.datasetIndex===1)?.parsed.y;if(resale!=null&&retail!=null&&retail>0){return['',`  Value Retention: ${(resale/retail).toFixed(2)}x`];}return[];}
+        }}
+      },
+      scales:{
+        x:{grid:{color:'rgba(0,0,0,0.06)'},ticks:{color:'#667085',font:{size:9}}},
+        y:{grid:{color:'rgba(0,0,0,0.06)'},ticks:{color:'#667085',font:{size:9},callback:v=>currSymbol+v.toLocaleString()}}
+      }
+    },
+    plugins:[]
+  });
+}
+
+function initPriceEvolutionPanel(){
+  const modelSel=document.getElementById('priceEvolutionModelSelector');
+  const regionSel=document.getElementById('priceEvolutionRegionSelector');
+  if(modelSel&&!modelSel._wiredPE){modelSel.addEventListener('change',renderPriceEvolutionChart);modelSel._wiredPE=true;}
+  if(regionSel&&!regionSel._wiredPE){regionSel.addEventListener('change',renderPriceEvolutionChart);regionSel._wiredPE=true;}
+  renderPriceEvolutionChart();
+}
+
+// ── LVMH PERFORMANCE ─────────────────────────────────────────────────────────
+const BU_LABELS_GROWTH=['2019','2020','2021','2022','2023','2024','1Q25','2Q25','3Q25','4Q25','FY25','1Q26','2Q26','3Q26'];
+const BU_LABELS_EBIT=['2019','2020','2021','2022','2023','2024','1H25','2H25','FY25','1H26'];
+const BU_GROWTH={'LVMH':[10,-15.5,35.6,16.9,13.2,0.5,-3,-4,1,1,-1,1,3,1],'Fashion and Leather Goods':[17,-3,47,20,14,-1,-5,-9,-2,-3,-5,-2,1,-5],'Wines and Spirits':[6,-14,26,11,-4,-8,-9,-4,1,-9,-5,5,5,6],'Perfume and Cosmetics':[9,-22,27,10,11,4,-1,1,2,-1,0,0,-1,1],'Watches and Jewelry':[3,-23,40,12,7,-2,0,0,2,8,3,7,11,6],'Selective Retailing':[5,-30,18,17,25,6,-1,4,7,7,4,4,6,8]};
+const BU_EBIT={'LVMH':[21.4,18.6,26.7,26.6,26.5,23.1,22.6,22.0,22.0,22.5],'Fashion and Leather Goods':[33.0,33.9,41.6,40.6,39.9,37.1,34.7,35.2,35.0,34.1],'Wines and Spirits':[31.0,29.2,31.2,30.4,31.9,23.1,20.2,17.8,19.0,22.4],'Perfume and Cosmetics':[10.0,1.5,10.4,8.5,8.6,8.0,10.4,7.4,8.9,10.7],'Watches and Jewelry':[16.7,9.0,18.7,19.1,19.8,14.6,15.0,13.9,14.4,15.9],'Selective Retailing':[9.4,-2.0,4.5,5.3,7.8,7.6,10.2,9.3,9.7,10.6]};
+const BU_INSIGHTS={'LVMH':['• LVMH total organic growth returned to positive territory in 3Q25 (+1%) and stayed positive through 2Q26 (1-3% range), easing back to +1% in 3Q26.','• Group EBIT margin has stabilized around 22.0-22.5% since 2H24, ~4.5pp below the 2021-2023 peak (no new print this quarter — EBIT margin is reported semi-annually).'],'Fashion and Leather Goods':['• F&LG organic growth was negative for 5 consecutive quarters (1Q25 to 1Q26, -2% to -9%), turned positive in 2Q26 (+1%) — the first positive print since 2023 — but slipped back to -5% in 3Q26.','• EBIT margin compressed from 37.1% (FY2024) to a 1H26 low of 34.1%.'],'Wines and Spirits':['• W&S was the weakest BU through much of 2024-25, but has now posted three consecutive positive quarters (+5% 1Q26, +5% 2Q26, +6% 3Q26).','• EBIT margin hit a cycle-low of 17.8% in 2H25 before recovering to 22.4% in 1H26.'],'Perfume and Cosmetics':['• P&C organic growth has flatlined near 0% since 1Q25, oscillating between -1% and +2% (+1% in 3Q26).','• EBIT margin is volatile semi-annually due to seasonality and marketing spend phasing.'],'Watches and Jewelry':['• W&J was the standout recovery story, accelerating from 0% (1Q-2Q25) to +11% (2Q26), though growth decelerated to +6% in 3Q26.','• EBIT margin has recovered from 13.9% (2H25) to 15.9% (1H26).'],'Selective Retailing':['• Selective Retailing has been consistently positive since 2Q25, with growth accelerating further to +8% in 3Q26.','• EBIT margin reached a new high of 10.6% in 1H26, surpassing even the 2023 level.']};
+const ASIA_LABELS=['2019','2020','2021','2022','2023','2024','1Q25','2Q25','3Q25','4Q25','FY25','1Q26','2Q26','3Q26'];
+const ASIA_GROWTH={LVMH:[14,-4,31,0,18,-11,-11,-6,2,1,-4,7,4,-5],Hermes:[17.8,14.4,44.6,21.9,19.1,7.4,1.2,5.2,6.2,8.0,4.9,2.2,2.5,0.0],Kering:[20.1,-6.5,32.7,-8.0,10.0,-23.0,-25,-19,-11,-6,-15,-4,-1,-5]};
+const ASIA_EXPOSURE_1H26={LVMH:28.5,Hermes:40.3,Kering:28.2};
+
+let buGrowthChart=null,buEbitChart=null;
+function renderBuCharts(bu){
+  const growthData=BU_GROWTH[bu];const ebitData=BU_EBIT[bu];const insights=BU_INSIGHTS[bu];
+  document.getElementById('buChartTitle').textContent=`${bu==='LVMH'?'LVMH Total':bu} — Organic Revenue Growth (%)`;
+  document.getElementById('buEbitTitle').textContent=`${bu==='LVMH'?'LVMH Total':bu} — EBIT Margin (%)`;
+  document.getElementById('buInsights').innerHTML=insights.map(t=>`<div style="margin-bottom:6px;">${t}</div>`).join('');
+  const isFY=BU_LABELS_GROWTH.map(l=>l.startsWith('FY')||(!l.includes('Q')&&!l.includes('H')&&parseInt(l)>=2019&&parseInt(l)<=2024));
+  const colors=growthData.map((v,i)=>{if(isFY[i]&&v>=0)return'rgba(46,158,107,0.4)';if(isFY[i]&&v<0)return'rgba(192,57,43,0.4)';return v>=0?'#2e9e6b':'#c0392b';});
+  const borders=growthData.map((v,i)=>isFY[i]?(v>=0?'#2e9e6b':'#c0392b'):'transparent');
+  const ctx1=document.getElementById('buGrowthChart');if(buGrowthChart)buGrowthChart.destroy();
+  const gMax=Math.max(...growthData.filter(v=>v!=null));const gMin=Math.min(...growthData.filter(v=>v!=null));
+  buGrowthChart=new Chart(ctx1,{type:'bar',data:{labels:BU_LABELS_GROWTH,datasets:[{data:growthData,backgroundColor:colors,borderColor:borders,borderWidth:isFY.map(f=>f?2:0),borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:16,bottom:6}},plugins:{legend:{display:false},tooltip:{backgroundColor:'#ffffff',borderColor:'#d0d5dd',borderWidth:1,padding:10,titleColor:'#1a1a2e',bodyColor:'#344054',callbacks:{label:ctx=>`${ctx.parsed.y>=0?'+':''}${ctx.parsed.y.toFixed(1)}%`}}},scales:{x:{grid:{display:false},ticks:{color:'#667085',font:{size:9}}},y:{suggestedMax:gMax+4,suggestedMin:gMin-4,grid:{color:'rgba(0,0,0,0.08)'},ticks:{color:'#667085',font:{size:9},callback:v=>+(v).toFixed(2)+'%'}}}},plugins:[{id:'barLabels',afterDatasetsDraw(chart){const ctx=chart.ctx;chart.data.datasets[0].data.forEach((val,i)=>{if(val==null)return;const meta=chart.getDatasetMeta(0);const bar=meta.data[i];ctx.save();ctx.font='bold 9px Segoe UI';ctx.textAlign='center';const label=`${val>=0?'+':''}${val.toFixed(1)}%`;if(Math.abs(bar.height)>20){ctx.fillStyle='#fff';const y=val>=0?bar.y+14:bar.y-6;ctx.fillText(label,bar.x,y);}else{ctx.fillStyle=val>=0?'#2e9e6b':'#c0392b';const y=val>=0?bar.y-5:bar.y+12;ctx.fillText(label,bar.x,y);}ctx.restore();});}}]});
+  const ctx2=document.getElementById('buEbitChart');if(buEbitChart)buEbitChart.destroy();
+  const ebitMax=Math.max(...ebitData.filter(v=>v!=null));const ebitMin=Math.min(...ebitData.filter(v=>v!=null));
+  buEbitChart=new Chart(ctx2,{type:'line',data:{labels:BU_LABELS_EBIT,datasets:[{data:ebitData,borderColor:'#1b3a5c',backgroundColor:'rgba(27,58,92,0.08)',borderWidth:2,pointRadius:4,pointHoverRadius:6,tension:0.3,fill:true,pointBackgroundColor:'#1b3a5c'}]},options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:22}},plugins:{legend:{display:false},tooltip:{backgroundColor:'#ffffff',borderColor:'#d0d5dd',borderWidth:1,padding:10,titleColor:'#1a1a2e',bodyColor:'#344054',callbacks:{label:ctx=>`EBIT margin: ${ctx.parsed.y.toFixed(1)}%`}}},scales:{x:{grid:{display:false},ticks:{color:'#667085',font:{size:9}}},y:{suggestedMax:ebitMax+4,suggestedMin:Math.min(ebitMin-2,0),grid:{color:'rgba(0,0,0,0.08)'},ticks:{color:'#667085',font:{size:9},callback:v=>+(v).toFixed(2)+'%'}}}},plugins:[{id:'ebitPointLabels',afterDatasetsDraw(chart){const ctx=chart.ctx;const ds=chart.data.datasets[0];const meta=chart.getDatasetMeta(0);ds.data.forEach((val,i)=>{if(val==null)return;const pt=meta.data[i];ctx.save();ctx.fillStyle='#1b3a5c';ctx.font='bold 9px Segoe UI';ctx.textAlign='center';ctx.fillText(`${val.toFixed(1)}%`,pt.x,pt.y-10);ctx.restore();});}}]});
+}
+
+let asiaPeerChartInstance=null;
+function buildAsiaPeerChart(){const sc={LVMH:'#1b3a5c',Hermes:'#e8a020',Kering:'#5b9bd5'};const ctx=document.getElementById('asiaPeerChart');if(asiaPeerChartInstance)asiaPeerChartInstance.destroy();asiaPeerChartInstance=new Chart(ctx,{type:'line',data:{labels:ASIA_LABELS,datasets:Object.keys(ASIA_GROWTH).map(k=>({label:k==='Hermes'?'Hermès':k,data:ASIA_GROWTH[k],borderColor:sc[k],backgroundColor:sc[k]+'15',borderWidth:2,pointRadius:3,pointHoverRadius:6,tension:0.25,fill:false,spanGaps:true}))},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#ffffff',borderColor:'#d0d5dd',borderWidth:1,padding:10,titleColor:'#1a1a2e',bodyColor:'#344054',callbacks:{label:ctx=>ctx.parsed.y==null?` ${ctx.dataset.label}: n/a`:` ${ctx.dataset.label}: ${ctx.parsed.y>=0?'+':''}${ctx.parsed.y.toFixed(1)}%`}}},scales:{x:{grid:{display:false},ticks:{color:'#667085',font:{size:9}}},y:{grid:{color:'rgba(0,0,0,0.08)'},ticks:{color:'#667085',font:{size:9},callback:v=>+(v).toFixed(2)+'%'}}}}});}
+
+const ASIA_EXPOSURE_LTM={LVMH:26.8,Hermes:41.3,Kering:28.5};
+function buildAsiaPeerTable(){const names={LVMH:'LVMH',Hermes:'Hermès',Kering:'Kering'};const dots={LVMH:'#1b3a5c',Hermes:'#e8a020',Kering:'#5b9bd5'};let rows='';Object.keys(ASIA_GROWTH).forEach(k=>{const g=ASIA_GROWTH[k];const latest=g[g.length-1];const dotStyle=`display:inline-block;width:8px;height:8px;border-radius:50%;background:${dots[k]};margin-right:5px;`;const growthCell=latest==null?`<span style="color:var(--text-muted);font-style:italic;">Pending</span>`:latest===0?`<span style="color:var(--text-muted);">▬ 0.0%</span>`:`<span class="${latest>=0?'delta-up':'delta-down'}">${latest>=0?'▲ +':'▼ '}${Math.abs(latest).toFixed(1)}%</span>`;rows+=`<tr><td><span style="${dotStyle}"></span>${names[k]}</td><td>${growthCell}</td><td style="color:var(--text-muted)">${ASIA_EXPOSURE_1H26[k].toFixed(1)}%</td><td style="color:var(--text-muted)">${ASIA_EXPOSURE_LTM[k].toFixed(1)}%</td></tr>`;});document.getElementById('asiaPeerTableBody').innerHTML=rows;}
+
+const buSel=document.getElementById('buSelector');
+buSel.addEventListener('change',()=>renderBuCharts(buSel.value));
+renderBuCharts(buSel.value);
+buildAsiaPeerChart();
+buildAsiaPeerTable();
+
+
+// ══════════════════════════════════════════════════════════════
+// SECTION 7 — VALUATION (P/E NTM & EV/EBITDA NTM, LVMH vs. Peers)
+// Source: Capital IQ, via LVMH_Dashboard.xlsx tabs "PE NTM" / "EVEBITDA NTM"
+// ══════════════════════════════════════════════════════════════
+const VAL_DATA = {
+  pe: {
+    unit: 'x', title: 'P/E NTM',
+    labels: ["Mar 2011","Apr 2011","May 2011","Jun 2011","Jul 2011","Aug 2011","Sep 2011","Oct 2011","Nov 2011","Dec 2011","Jan 2012","Feb 2012","Mar 2012","Apr 2012","May 2012","Jun 2012","Jul 2012","Aug 2012","Sep 2012","Oct 2012","Nov 2012","Dec 2012","Jan 2013","Feb 2013","Mar 2013","Apr 2013","May 2013","Jun 2013","Jul 2013","Aug 2013","Sep 2013","Oct 2013","Nov 2013","Dec 2013","Jan 2014","Feb 2014","Mar 2014","Apr 2014","May 2014","Jun 2014","Jul 2014","Aug 2014","Sep 2014","Oct 2014","Nov 2014","Dec 2014","Jan 2015","Feb 2015","Mar 2015","Apr 2015","May 2015","Jun 2015","Jul 2015","Aug 2015","Sep 2015","Oct 2015","Nov 2015","Dec 2015","Jan 2016","Feb 2016","Mar 2016","Apr 2016","May 2016","Jun 2016","Jul 2016","Aug 2016","Sep 2016","Oct 2016","Nov 2016","Dec 2016","Jan 2017","Feb 2017","Mar 2017","Apr 2017","May 2017","Jun 2017","Jul 2017","Aug 2017","Sep 2017","Oct 2017","Nov 2017","Dec 2017","Jan 2018","Feb 2018","Mar 2018","Apr 2018","May 2018","Jun 2018","Jul 2018","Aug 2018","Sep 2018","Oct 2018","Nov 2018","Dec 2018","Jan 2019","Feb 2019","Mar 2019","Apr 2019","May 2019","Jun 2019","Jul 2019","Aug 2019","Sep 2019","Oct 2019","Nov 2019","Dec 2019","Jan 2020","Feb 2020","Mar 2020","Apr 2020","May 2020","Jun 2020","Jul 2020","Aug 2020","Sep 2020","Oct 2020","Nov 2020","Dec 2020","Jan 2021","Feb 2021","Mar 2021","Apr 2021","May 2021","Jun 2021","Jul 2021","Aug 2021","Sep 2021","Oct 2021","Nov 2021","Dec 2021","Jan 2022","Feb 2022","Mar 2022","Apr 2022","May 2022","Jun 2022","Jul 2022","Aug 2022","Sep 2022","Oct 2022","Nov 2022","Dec 2022","Jan 2023","Feb 2023","Mar 2023","Apr 2023","May 2023","Jun 2023","Jul 2023","Aug 2023","Sep 2023","Oct 2023","Nov 2023","Dec 2023","Jan 2024","Feb 2024","Mar 2024","Apr 2024","May 2024","Jun 2024","Jul 2024","Aug 2024","Sep 2024","Oct 2024","Nov 2024","Dec 2024","Jan 2025","Feb 2025","Mar 2025","Apr 2025","May 2025","Jun 2025","Jul 2025","Aug 2025","Sep 2025","Oct 2025","Nov 2025","Dec 2025","Jan 2026","Feb 2026","Mar 2026","Apr 2026","May 2026","Jun 2026","Jul 2026","Aug 2026","Sep 2026","Oct 2026"],
+    lvmh: [18.43,19.32,19.3,19.68,19.39,17.83,15.09,18.29,17.25,16.13,18.15,17.88,18.11,16.87,16.01,16.02,15.97,16.86,15.22,16.08,17.31,17.78,17.46,17.38,17.75,17.11,17.79,16.31,17.47,16.98,18.71,18.12,17.76,17.08,16.92,17.48,17.29,18.15,18.73,18.07,17.11,17.69,17.23,18.54,19.31,17.74,19.17,21.11,20.95,19.19,19.88,19.38,20.95,18.3,18.83,21.17,19.35,17.78,18.39,18.61,18.18,17.55,17.46,16.6,18.6,18.36,18.4,19.34,20.02,21.12,20.71,20.76,22.51,23.18,23.19,22.29,20.83,21.55,22.9,24.15,23.07,23.12,22.74,22.07,22.45,24.66,25.21,24.02,22.7,22.71,22.87,19.7,18.51,18.94,19.94,21.41,23.13,23.27,22.48,24.78,24.57,23.76,23.87,24.19,25.9,26.41,24.38,23.7,26.93,29.5,31.94,34.01,32.07,34.75,35.71,31.67,37.9,40.04,32.46,33.71,36.36,35.55,36.66,35.92,31.94,29.01,28.16,29.59,29.7,31.35,27.81,24.73,24.48,22.19,21.35,20.79,23.05,22.1,20.69,20.61,23.6,21.77,24.91,24.69,26.4,25.76,24.02,25.47,24.34,22.52,20.99,20.1,21.11,22.36,23.71,26.05,25.83,23.44,22.31,21.96,20.42,21.29,22.4,21.13,20.74,22.29,24.84,24.79,20.92,19.65,19.79,19.17,20.64,22.06,22.91,25.93,27.07,27.37,23.22,23.24,19.99,19.52,20.69,21.16,19.78,18.88,16.6,16.1],
+    hermes: [33.3,34.19,36.32,41.6,47.58,50.97,42.16,45.85,42.98,40.82,46.76,47.88,41.4,43.28,41.56,37.4,33.67,35.09,30.9,31.09,34.27,31.64,33.48,34.74,35.23,33.29,34.49,30.83,31.62,30.53,32.13,30.43,null,31.73,28.49,28.4,29.11,30.41,30.39,31.65,30.36,29.96,26.93,27.99,30.31,32.01,32.38,31.04,33.78,34.29,34.97,32.99,35.1,30.59,31.45,34.03,32.56,29.73,30.09,30.37,29.17,29.48,30.86,31.41,35.76,35.19,33.09,33.63,35.23,34.55,35.59,36.55,38.76,37.33,37.34,36.59,36.6,38,36.18,37.57,36.73,37.16,37.46,36.95,39.54,43.57,48.19,41.45,41.83,43.26,42.82,37.81,34.79,35.34,38.18,40.44,41.3,42.3,40.1,42.69,42.84,41.74,41.77,40.86,42.95,41.98,42.84,39.81,44.95,50.21,56.31,57.57,52.62,55.59,57.67,56.93,58.31,62.62,59.79,55.93,56.6,56.1,61.88,65.74,64.6,57.54,54.75,58.38,70.31,64.79,55.15,50.27,52.06,44.58,41.42,40.01,47.19,43.94,40.91,40.23,46.94,43.9,51.91,47.75,52,51.1,49.12,51.41,49.47,46.44,42.3,42.14,45.65,46.25,47.65,52.37,52.74,48.5,46.83,46.43,43.36,46.54,48.07,44.76,44.72,50.45,58.61,57.81,51.22,50.31,51.38,49.91,45.76,44.77,45.15,45.49,44.63,45.46,44.04,43.82,34.94,34.7,34.93,34.64,32.03,33.08,28.4,27.8],
+    kering: [13.33,14.12,14,14.25,14.46,12.84,10.86,12.58,12.11,12.16,13.3,13.7,13.78,12.94,11.76,11.51,11.97,12.26,11.88,14.14,14.36,14.38,16.35,16.1,16.01,15.13,15.31,14.3,15.32,15.12,14.73,15.7,14.82,13.93,13.89,14.32,14.42,15.32,15.62,15.52,15.05,15.28,15.17,14.93,15.46,14.92,16.87,17.2,17.06,15.55,15.31,15.72,17.31,15.1,14.5,17.01,15.95,15.56,15.65,15.89,15.51,14.87,14.49,14.66,16.72,16.68,17.64,19.3,18.7,19.4,19.91,19.48,20.54,20.69,20.76,20.68,19.49,20.68,22.06,22.83,21.37,22.37,23.14,21.07,21.08,23.66,24.15,23,20.03,20.68,20.28,16.36,15.84,16.97,18.09,18.79,19.59,19.15,17.04,19.39,17.32,16.36,17.43,18.51,19.83,21.23,19.97,18.55,20.91,22.41,23.52,25.31,24.18,25.88,28.67,23.89,27.92,27.81,25.68,23.51,26.52,27.48,30.66,29.48,28.06,24.7,22.52,23.13,24.29,25.04,23.07,20.78,18.36,15.89,15.78,15.2,16.62,14.93,13.53,13.52,16.66,14.34,17.51,16.92,18.42,17.65,15.14,15.66,16.25,15.51,13.78,13.6,14.13,14.89,14.56,17.46,16.23,17.91,17.42,19.11,18.05,16.68,17.6,17.92,17.69,19.49,21.21,24.88,19.29,22.96,22.3,25.79,29.49,33.04,40.42,39.82,37.74,38.93,34.87,39.44,37.58,31.14,34.45,33.64,34.71,31.05,27.4,26.3],
+    richemont: [null,null,18.45,18.25,18.36,16.35,13.37,16.47,15.29,14.88,15.82,16.22,16.5,16.26,14.33,13.44,14.36,14.32,13.39,14.33,16.24,16.19,16.54,16.39,16.26,16.18,17.32,17.07,18.35,17.34,17.9,18.3,17.95,17.54,17.23,17.59,17.05,18.06,19.03,19.15,17.84,17.69,16.41,17.47,19.41,18.96,20.02,20.74,19.75,21.35,20.07,18.81,20.43,16.92,17.51,19.55,18.39,17.4,16.7,16.43,16.74,17.15,19.15,19.51,21.56,20.3,23.41,25.47,26.11,26.47,26.31,25.23,26.82,27.53,25.1,24.46,24.24,24.57,25.25,25.19,22.23,23.2,22.9,21.48,21.73,23.5,24.2,22.46,23.27,22.73,20.92,19.3,17.59,17.26,18.62,20.65,20.4,20.63,20.18,22.9,23.95,21.68,20.87,22.37,22.63,23.2,21.24,20.42,19.99,24.08,38.28,41.42,36.71,38.89,40.24,39.45,38.14,40.7,34.19,34.58,35.04,35.79,32.41,31.11,28.23,23.96,23.04,26.9,28.1,27.12,23.47,22.06,21.02,20.42,18.94,18.52,20.98,19.97,17.69,17.72,19.71,18.74,20.96,21.16,21.63,21.95,20.47,21.09,19.27,17.28,15.51,15.25,16.15,17.56,19.56,20.87,20.06,18.51,20.57,20.61,19.75,20.25,20.91,20.02,20.63,23.25,26.7,27.78,23.12,22.9,25.09,24.9,22.66,23.67,25.8,28.02,27.72,28.09,23.98,25.45,22.16,24.13,26.43,28.8,26.85,26.55,24.5,24]
+  },
+  ev: {
+    unit: 'x', title: 'EV/EBITDA NTM',
+    labels: ["Mar 2011","Apr 2011","May 2011","Jun 2011","Jul 2011","Aug 2011","Sep 2011","Oct 2011","Nov 2011","Dec 2011","Jan 2012","Feb 2012","Mar 2012","Apr 2012","May 2012","Jun 2012","Jul 2012","Aug 2012","Sep 2012","Oct 2012","Nov 2012","Dec 2012","Jan 2013","Feb 2013","Mar 2013","Apr 2013","May 2013","Jun 2013","Jul 2013","Aug 2013","Sep 2013","Oct 2013","Nov 2013","Dec 2013","Jan 2014","Feb 2014","Mar 2014","Apr 2014","May 2014","Jun 2014","Jul 2014","Aug 2014","Sep 2014","Oct 2014","Nov 2014","Dec 2014","Jan 2015","Feb 2015","Mar 2015","Apr 2015","May 2015","Jun 2015","Jul 2015","Aug 2015","Sep 2015","Oct 2015","Nov 2015","Dec 2015","Jan 2016","Feb 2016","Mar 2016","Apr 2016","May 2016","Jun 2016","Jul 2016","Aug 2016","Sep 2016","Oct 2016","Nov 2016","Dec 2016","Jan 2017","Feb 2017","Mar 2017","Apr 2017","May 2017","Jun 2017","Jul 2017","Aug 2017","Sep 2017","Oct 2017","Nov 2017","Dec 2017","Jan 2018","Feb 2018","Mar 2018","Apr 2018","May 2018","Jun 2018","Jul 2018","Aug 2018","Sep 2018","Oct 2018","Nov 2018","Dec 2018","Jan 2019","Feb 2019","Mar 2019","Apr 2019","May 2019","Jun 2019","Jul 2019","Aug 2019","Sep 2019","Oct 2019","Nov 2019","Dec 2019","Jan 2020","Feb 2020","Mar 2020","Apr 2020","May 2020","Jun 2020","Jul 2020","Aug 2020","Sep 2020","Oct 2020","Nov 2020","Dec 2020","Jan 2021","Feb 2021","Mar 2021","Apr 2021","May 2021","Jun 2021","Jul 2021","Aug 2021","Sep 2021","Oct 2021","Nov 2021","Dec 2021","Jan 2022","Feb 2022","Mar 2022","Apr 2022","May 2022","Jun 2022","Jul 2022","Aug 2022","Sep 2022","Oct 2022","Nov 2022","Dec 2022","Jan 2023","Feb 2023","Mar 2023","Apr 2023","May 2023","Jun 2023","Jul 2023","Aug 2023","Sep 2023","Oct 2023","Nov 2023","Dec 2023","Jan 2024","Feb 2024","Mar 2024","Apr 2024","May 2024","Jun 2024","Jul 2024","Aug 2024","Sep 2024","Oct 2024","Nov 2024","Dec 2024","Jan 2025","Feb 2025","Mar 2025","Apr 2025","May 2025","Jun 2025","Jul 2025","Aug 2025","Sep 2025","Oct 2025","Nov 2025","Dec 2025","Jan 2026","Feb 2026","Mar 2026","Apr 2026","May 2026","Jun 2026","Jul 2026","Aug 2026","Sep 2026","Oct 2026"],
+    lvmh: [10.09,10.56,10.56,10.81,10.96,10.36,8.84,10.49,9.98,9.38,10.38,10.12,10.18,9.53,9.09,9.1,9.18,9.64,8.79,9.24,9.87,10.11,9.8,9.4,9.52,9.16,9.51,8.78,9.44,9.17,10.01,9.76,9.59,9.23,9.14,9.38,9.23,9.7,9.98,9.67,9.24,9.55,9.32,9.89,10.28,9.51,10.2,10.93,10.74,9.93,10.24,10.01,10.72,9.46,9.69,10.83,10.02,9.25,9.56,9.45,9.25,8.91,8.85,8.45,9.48,9.4,9.43,9.94,10.28,10.78,10.38,10.47,11.3,11.74,11.76,11.27,10.68,11.04,11.63,12.28,11.73,11.74,12.19,11.89,12.07,13.3,13.6,12.99,12.77,12.8,12.88,11.18,10.56,10.76,11.26,12.09,13.03,13.24,12.81,14.06,13.56,12.65,12.62,12.71,14.07,14.2,12.3,12.52,12.45,13.98,15,15.83,14.59,15.5,15.83,14.97,17.55,18.47,15.57,16.11,17.41,17.23,17.81,17.48,16.81,15.48,15.08,15.9,15.8,16.67,15.62,14.07,13.88,12.73,12.35,11.99,13.18,12.64,11.81,11.8,13.53,12.57,14.07,13.95,14.9,14.7,13.63,14.39,13.89,13.03,12.23,11.83,12.4,13.04,13.74,15.07,14.99,13.76,13.15,12.81,12.16,12.66,13.19,12.26,12.02,12.82,13.31,13.19,11.21,10.4,10.31,9.97,10.47,11.1,11.46,13.01,13.58,13.8,11.59,11.59,10.13,9.83,10.28,10.64,10.24,9.82,8.7,8.4],
+    hermes: [18.3,18.83,20.16,23.14,26.66,28.56,23.47,25.64,24.02,22.85,26.36,27,23.41,24.39,23.67,21.18,18.93,20.1,17.71,17.69,19.56,18.11,19.17,20.07,20.49,19.29,20.03,18.02,18.5,17.89,18.79,17.74,17.88,18.33,16.51,16.47,16.62,17.25,17.26,17.92,17.11,17,15.31,15.95,17.41,18.46,18.67,17.88,19.59,19.73,20.17,19.01,20.16,17.81,18.21,19.77,18.89,17.24,17.38,17.53,17.01,16.74,17.5,17.79,20.18,19.84,18.54,18.89,19.79,19.43,20.16,20.75,22.11,21.11,20.72,20.25,20.19,21,19.95,20.93,20.42,20.58,20.63,20.49,21.94,24.36,27.08,22.97,23.63,24.41,24.3,21.39,19.61,19.94,21.58,22.91,23.66,24.38,22.97,24.58,24.55,23.88,23.81,22.81,23.98,23.3,23.53,21.07,23.26,26.37,29.71,30.51,28.32,29.52,30.84,30.23,31.11,33.45,31.94,30.45,30.96,30.97,34.25,36.44,35.95,32.57,30.97,33.45,40.47,37.29,31.53,29.08,29.95,25.61,23.74,23.04,27.28,25.52,23.81,23.44,28.02,26.22,30.91,28.11,30.73,30.76,29.58,30.99,30.47,28.82,26.16,26.04,28.38,28.8,29.6,33.61,34.17,31.22,30.11,29.78,28.08,30.22,31.17,28.67,28.51,32.09,37.58,35.79,31.61,31.22,31.69,30.45,28.54,27.79,27.87,28.44,27.73,28.18,27.04,26.1,20.32,20.5,20.52,20.26,18.88,19.51,16.4,16],
+    kering: [9.08,9.65,9.58,9.72,9.7,8.9,7.9,8.79,8.53,8.53,9.16,9.41,9.49,9.07,8.43,8.3,8.98,9.18,8.93,10.15,10.3,10.3,11.55,10.86,10.86,10.23,10.55,10,11,10.97,10.71,11.22,10.84,10.32,10.21,10.58,10.61,11.12,11.3,11.24,11.2,11.29,11.18,11,11.38,11.06,12.19,12.46,12.36,11.43,11.27,11.53,12.76,11.44,11.13,12.53,11.96,11.69,11.69,11.42,11.21,10.75,10.53,10.58,11.87,11.85,12.37,13.28,12.99,13.4,13.66,13.07,13.62,14.01,14.15,14.08,13.25,13.84,14.64,15.26,14.35,15.17,15.44,13.63,13.64,15.9,16.03,15.3,13.4,13.71,13.54,10.99,10.68,11.39,12.04,12.08,12.75,12.68,11.23,12.5,10.54,10,10.67,11.27,11.98,12.74,12.1,11.34,12.42,13.25,13.76,14.83,14.14,14.96,16.35,13.77,15.91,15.83,14.36,12.98,14.24,14.87,16.5,15.96,15.53,13.73,12.55,12.84,13.34,13.74,12.69,11.59,10.41,8.98,8.91,8.61,9.59,8.72,7.97,7.99,9.65,8.43,10.12,9.89,10.61,10.19,8.89,9.07,9.6,9.24,8.31,8.04,8.21,8.5,8.33,10.67,9.91,10.37,10.15,10.76,9.75,9.32,9.57,9.43,9.35,9.92,10.49,11.28,9.38,9.92,9.76,10.36,11.13,11.6,13.19,13.42,12.81,13.77,12.44,12.75,12.02,11.1,11.83,11.57,11.26,10.27,9.3,9],
+    richemont: [null,null,11.43,11.3,11.19,9.82,7.74,9.75,8.91,8.61,9.38,9.87,10.09,9.97,8.55,7.92,8.56,8.68,8.08,8.76,10.16,10.1,10.46,10.44,10.34,10.34,11.38,11.15,12.13,11.49,12.35,12.76,12.41,11.98,11.61,11.86,11.41,12.2,12.36,12.25,11.3,11.29,10.26,10.8,12.06,11.76,11.81,12.75,11.94,12.71,12.15,11.25,12.35,10.05,10.56,12.13,11.05,10.33,9.61,9.41,9.52,9.79,10.38,10.3,11.25,10.55,11.97,13.19,13.72,13.9,14.51,13.87,14.84,15.29,13.84,13.39,13.47,13.73,14.13,14.35,12.91,13.51,13.53,12.59,12.77,13.91,13.11,12.01,12.59,12.25,11.03,9.96,9.93,9.76,10.52,11.86,11.51,11.62,11.05,12.54,13.01,11.7,11.18,14.67,11.13,11.23,10.38,10.06,9.07,10.18,13.69,14.35,13.37,13.99,13.88,12.96,14.27,15.06,13.82,14.23,14.73,14.84,15.01,14.71,14.04,11.95,11.58,13.41,14.73,14.73,13.23,12.5,11.89,13.11,10.16,9.99,11.44,10.77,9.35,9.36,11.44,10.96,12.24,12.35,12.67,12.74,11.82,12.24,11.48,10.15,9.14,9.03,9.64,10.67,11.96,12.84,12.27,11.31,12.43,12.51,11.96,12.22,12.47,12.02,12.78,14.29,16.56,17.12,14.18,13.83,14.59,14.28,12.96,13.56,14.78,15.9,16.42,16.73,14.19,15.07,13.02,14.13,15.44,16.9,15.99,15.83,14.6,14.3]
+  }
+};
+
+const VAL_COLORS = { lvmh:'#1b3a5c', hermes:'#e8a020', kering:'#6B4EAF', richemont:'#1a7a6e' };
+const VAL_TOOLTIP = {backgroundColor:'#1b3a5c',borderColor:'#2e6da4',borderWidth:1,titleColor:'#94b4d4',bodyColor:'#ffffff',padding:9,cornerRadius:6,titleFont:{size:10},bodyFont:{size:11}};
+
+function valMedian(arr) {
+  const v = arr.filter(x => x != null).slice().sort((a,b) => a-b);
+  if (!v.length) return null;
+  const mid = Math.floor(v.length/2);
+  return v.length % 2 ? v[mid] : (v[mid-1]+v[mid])/2;
+}
+
+let valMode = 'lvmh';
+let valChartPE = null, valChartEV = null;
+
+function valLineDs(label, data, color, dash=false) {
+  return {label, data, borderColor:color, backgroundColor:color+'18', borderWidth:2,
+    borderDash: dash ? [5,3] : [], pointRadius:0, pointHoverRadius:4, tension:0.3, fill:false, spanGaps:true};
+}
+
+// Custom plugin: draws "Median X.Xx" tag + current-value dot label directly on
+// the canvas — used only in LVMH-only mode (mirrors the Rollins dashboard pattern).
+function valMedianLabelPlugin(medVal, color, unit, lastIdx, lastVal, lastLabel) {
+  return {
+    id: 'valMedianLabel',
+    afterDraw(chart) {
+      const {ctx, scales:{x,y}} = chart;
+      const yPx = y.getPixelForValue(medVal);
+      const text = `Median ${medVal.toFixed(1)}${unit}`;
+      ctx.save();
+      ctx.font = 'bold 9px "Segoe UI", system-ui, sans-serif';
+      const tw = ctx.measureText(text).width;
+      const px = x.left+4, py = yPx-10, pad=4;
+      ctx.fillStyle = '#fff3e8'; ctx.strokeStyle = '#f5c992'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(px,py,tw+pad*2,14,3); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#e07820'; ctx.fillText(text, px+pad, py+10);
+
+      const dotX = x.getPixelForValue(lastIdx), dotY = y.getPixelForValue(lastVal);
+      ctx.beginPath(); ctx.arc(dotX,dotY,4,0,Math.PI*2); ctx.fillStyle = color; ctx.fill();
+      const currText = `${lastLabel}: ${lastVal.toFixed(1)}${unit}`;
+      ctx.font = '9px "Segoe UI", system-ui, sans-serif';
+      const cw = ctx.measureText(currText).width;
+      const cx2 = Math.min(dotX-cw-8, x.right-cw-8);
+      ctx.fillStyle = '#eef4ff'; ctx.strokeStyle = '#bdd4f0'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(cx2,dotY-10,cw+pad*2,14,3); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#2e6da4'; ctx.fillText(currText, cx2+pad, dotY);
+      ctx.restore();
+    }
+  };
+}
+
+function renderValPanel(key, canvasId, tagsId, notesId, subId) {
+  const d = VAL_DATA[key];
+  const labels = d.labels;
+  const lastIdx = labels.length - 1;
+  const lastLabel = labels[lastIdx];
+  const lvmhLast = d.lvmh[lastIdx];
+  const ctx = document.getElementById(canvasId);
+
+  if (key === 'pe') { if (valChartPE) valChartPE.destroy(); } else { if (valChartEV) valChartEV.destroy(); }
+
+  const suffixEl = document.getElementById(key === 'pe' ? 'valPePeersSuffix' : 'valEvPeersSuffix');
+  suffixEl.style.display = valMode === 'peers' ? 'inline' : 'none';
+  document.getElementById(subId).textContent = valMode === 'lvmh'
+    ? 'Capital IQ forward multiple · Monthly end-of-period · LVMH only'
+    : 'Capital IQ forward multiple · Monthly end-of-period · vs. Hermès, Kering, Richemont';
+
+  let chart;
+  if (valMode === 'lvmh') {
+    const med = valMedian(d.lvmh);
+    const disc = ((lvmhLast - med) / med * 100);
+    document.getElementById(tagsId).innerHTML = `
+      <span class="vtag current">Current (${lastLabel}): ${lvmhLast.toFixed(1)}${d.unit}</span>
+      <span class="vtag median">Median (2011–2026): ${med.toFixed(1)}${d.unit}</span>
+      <span class="vtag ${disc<0?'disc':'prem'}">${disc>=0?'+':''}${disc.toFixed(1)}% ${disc<0?'discount':'premium'} to median</span>`;
+    document.getElementById(notesId).innerHTML = `
+      <div class="val-note">Current ${lvmhLast.toFixed(1)}${d.unit} is ${disc<0?'below':'above'} the 15-year median of ${med.toFixed(1)}${d.unit} — a ${Math.abs(disc).toFixed(1)}% ${disc<0?'discount':'premium'}.</div>`;
+
+    chart = new Chart(ctx, {
+      type:'line',
+      data:{labels, datasets:[
+        valLineDs(d.title, d.lvmh, VAL_COLORS.lvmh),
+        {label:`Median`, data:labels.map(()=>med), borderColor:'#e07820', borderWidth:1.5, borderDash:[6,4], pointRadius:0, fill:false, tension:0}
+      ]},
+      options:{
+        responsive:true, maintainAspectRatio:false, animation:{duration:400},
+        plugins:{legend:{display:false}, tooltip:{...VAL_TOOLTIP, callbacks:{label:c=>c.dataset.label==='Median'?null:`${c.dataset.label}: ${c.parsed.y.toFixed(1)}${d.unit}`}}},
+        scales:{
+          x:{grid:{color:'rgba(46,109,164,0.1)'}, ticks:{maxTicksLimit:8, maxRotation:0, color:'#98a2b3', font:{size:9}}},
+          y:{grid:{color:'rgba(46,109,164,0.14)'}, ticks:{color:'#98a2b3', font:{size:9}, callback:v=>v.toFixed(0)+d.unit}}
+        }
+      },
+      plugins:[valMedianLabelPlugin(med, VAL_COLORS.lvmh, d.unit, lastIdx, lvmhLast, lastLabel)]
+    });
+  } else {
+    const series = [
+      {k:'lvmh', label:'LVMH', color:VAL_COLORS.lvmh},
+      {k:'hermes', label:'Hermès', color:VAL_COLORS.hermes},
+      {k:'kering', label:'Kering', color:VAL_COLORS.kering},
+      {k:'richemont', label:'Richemont', color:VAL_COLORS.richemont}
+    ];
+    const tagsHtml = series.map(s => {
+      const v = d[s.k][lastIdx];
+      if (v == null) return '';
+      const cls = s.k === 'lvmh' ? 'current' : (v > lvmhLast ? 'prem' : 'disc');
+      return `<span class="vtag ${cls}">${s.label}: ${v.toFixed(1)}${d.unit}</span>`;
+    }).join('');
+    document.getElementById(tagsId).innerHTML = tagsHtml;
+
+    const peerVals = series.filter(s=>s.k!=='lvmh').map(s=>d[s.k][lastIdx]).filter(v=>v!=null);
+    const peerAvg = peerVals.reduce((a,b)=>a+b,0)/peerVals.length;
+    const vsPeers = ((lvmhLast - peerAvg)/peerAvg*100);
+    document.getElementById(notesId).innerHTML = `
+      <div class="val-note">LVMH trades at ${lvmhLast.toFixed(1)}${d.unit}, ${vsPeers<0?'a discount of':'a premium of'} ${Math.abs(vsPeers).toFixed(1)}% vs. the peer average (${peerAvg.toFixed(1)}${d.unit}) of Hermès, Kering &amp; Richemont.</div>`;
+
+    chart = new Chart(ctx, {
+      type:'line',
+      data:{labels, datasets: series.map(s => valLineDs(s.label, d[s.k], s.color))},
+      options:{
+        responsive:true, maintainAspectRatio:false, animation:{duration:400},
+        plugins:{legend:{display:true, position:'bottom', labels:{color:'#667085', font:{size:9}, boxWidth:10, padding:8}}, tooltip:{...VAL_TOOLTIP, callbacks:{label:c=>c.parsed.y==null?` ${c.dataset.label}: n/a`:` ${c.dataset.label}: ${c.parsed.y.toFixed(1)}${d.unit}`}}},
+        scales:{
+          x:{grid:{color:'rgba(46,109,164,0.1)'}, ticks:{maxTicksLimit:8, maxRotation:0, color:'#98a2b3', font:{size:9}}},
+          y:{grid:{color:'rgba(46,109,164,0.14)'}, ticks:{color:'#98a2b3', font:{size:9}, callback:v=>v.toFixed(0)+d.unit}}
+        }
+      }
+    });
+  }
+
+  if (key === 'pe') valChartPE = chart; else valChartEV = chart;
+}
+
+function renderValuationCharts() {
+  renderValPanel('pe', 'chartPE', 'valPeTags', 'valPeNotes', 'valPeSub');
+  renderValPanel('ev', 'chartEV', 'valEvTags', 'valEvNotes', 'valEvSub');
+}
+
+function setValView(mode, btn) {
+  valMode = mode;
+  document.getElementById('valSelectorParent').querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderValuationCharts();
+}
+
+renderValuationCharts();
+
 </script>
 </body>
 </html>
