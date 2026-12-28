@@ -1,7 +1,8 @@
 """
 LVMH (EPA: MC / MC.PA) daily closing price, in EUR -> data_v2/lvmh_price.json
 
-Feeds the "Show LVMH share price" overlay on the dashboard's resale charts (section 5).
+Feeds the "Show LVMH share price" overlays on the dashboard: resale charts (section 5,
+daily closes) and the China housing chart (section 2, month-end closes since 2019).
 Source: Yahoo Finance via yfinance; falls back to Stooq's daily CSV if Yahoo fails.
 Each run re-downloads everything since START and merges it into the existing file,
 so a failed day is filled in automatically on the next run.
@@ -9,7 +10,7 @@ so a failed day is filled in automatically on the next run.
 import csv, io, json, os, sys, urllib.request
 from datetime import datetime, timezone
 
-START = "2026-08-01"            # resale history begins Sep 10, 2026
+START = "2019-01-01"            # housing chart starts Jan 2019; resale history Sep 10, 2026
 OUT = "data_v2/lvmh_price.json"
 TICKER = "MC.PA"
 
@@ -71,7 +72,7 @@ def main():
     }
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
-        json.dump(out, f, indent=1)
+        json.dump(out, f, separators=(",", ":"))
     last = out["prices"][-1]
     print(f"Saved {len(out['prices'])} closes to {OUT} (last: {last['date']} EUR {last['close']})")
 
