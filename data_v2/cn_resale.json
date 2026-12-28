@@ -207,6 +207,19 @@
       "msrp_used": 115000,
       "currency": "CNY",
       "_caveat": "Unauthenticated P2P marketplace — VR may include undetected replicas despite filtering"
+    },
+    {
+      "date": "2026-12-28",
+      "vr_median": 1.4348,
+      "vr_mean": 2.339,
+      "n_listings": 21,
+      "n_excluded_as_likely_replica": 114,
+      "avg_days_to_sell": null,
+      "avg_want_count": 2.4,
+      "price_median": 165000,
+      "msrp_used": 115000,
+      "currency": "CNY",
+      "_caveat": "Unauthenticated P2P marketplace — VR may include undetected replicas despite filtering"
     }
   ],
   "Hermès Birkin 30": [
@@ -417,6 +430,19 @@
       "msrp_used": 125000,
       "currency": "CNY",
       "_caveat": "Unauthenticated P2P marketplace — VR may include undetected replicas despite filtering"
+    },
+    {
+      "date": "2026-12-28",
+      "vr_median": 1.02,
+      "vr_mean": 1.2284,
+      "n_listings": 12,
+      "n_excluded_as_likely_replica": 114,
+      "avg_days_to_sell": null,
+      "avg_want_count": 8.8,
+      "price_median": 127499.5,
+      "msrp_used": 125000,
+      "currency": "CNY",
+      "_caveat": "Unauthenticated P2P marketplace — VR may include undetected replicas despite filtering"
     }
   ],
   "Hermès Kelly 25": [
@@ -624,6 +650,19 @@
       "avg_days_to_sell": null,
       "avg_want_count": 1,
       "price_median": 132800,
+      "msrp_used": 115000,
+      "currency": "CNY",
+      "_caveat": "Unauthenticated P2P marketplace — VR may include undetected replicas despite filtering"
+    },
+    {
+      "date": "2026-12-28",
+      "vr_median": 1.2739,
+      "vr_mean": 1.2959,
+      "n_listings": 20,
+      "n_excluded_as_likely_replica": 114,
+      "avg_days_to_sell": null,
+      "avg_want_count": 1.2,
+      "price_median": 146500.0,
       "msrp_used": 115000,
       "currency": "CNY",
       "_caveat": "Unauthenticated P2P marketplace — VR may include undetected replicas despite filtering"
@@ -850,6 +889,19 @@
       "msrp_used": 108000,
       "currency": "CNY",
       "_caveat": "Unauthenticated P2P marketplace — VR may include undetected replicas despite filtering"
+    },
+    {
+      "date": "2026-12-28",
+      "vr_median": 0.9722,
+      "vr_mean": 1.5887,
+      "n_listings": 20,
+      "n_excluded_as_likely_replica": 114,
+      "avg_days_to_sell": null,
+      "avg_want_count": 2,
+      "price_median": 104999.5,
+      "msrp_used": 108000,
+      "currency": "CNY",
+      "_caveat": "Unauthenticated P2P marketplace — VR may include undetected replicas despite filtering"
     }
   ],
   "LV Neverfull MM": [
@@ -1070,6 +1122,19 @@
       "avg_days_to_sell": null,
       "avg_want_count": 11.2,
       "price_median": 11000.0,
+      "msrp_used": 15100,
+      "currency": "CNY",
+      "_caveat": "Unauthenticated P2P marketplace — VR may include undetected replicas despite filtering"
+    },
+    {
+      "date": "2026-12-28",
+      "vr_median": 0.7119,
+      "vr_mean": 0.7544,
+      "n_listings": 14,
+      "n_excluded_as_likely_replica": 114,
+      "avg_days_to_sell": null,
+      "avg_want_count": 4.8,
+      "price_median": 10750.0,
       "msrp_used": 15100,
       "currency": "CNY",
       "_caveat": "Unauthenticated P2P marketplace — VR may include undetected replicas despite filtering"
@@ -1296,6 +1361,19 @@
       "msrp_used": 15100,
       "currency": "CNY",
       "_caveat": "Unauthenticated P2P marketplace — VR may include undetected replicas despite filtering"
+    },
+    {
+      "date": "2026-12-28",
+      "vr_median": 0.8609,
+      "vr_mean": 0.8371,
+      "n_listings": 10,
+      "n_excluded_as_likely_replica": 114,
+      "avg_days_to_sell": null,
+      "avg_want_count": 11.6,
+      "price_median": 12999.0,
+      "msrp_used": 15100,
+      "currency": "CNY",
+      "_caveat": "Unauthenticated P2P marketplace — VR may include undetected replicas despite filtering"
     }
   ],
   "LV Pochette Métis": [
@@ -1493,6 +1571,19 @@
       "msrp_used": 20700,
       "currency": "CNY",
       "_caveat": "Unauthenticated P2P marketplace — VR may include undetected replicas despite filtering"
+    },
+    {
+      "date": "2026-12-28",
+      "vr_median": 0.5556,
+      "vr_mean": 0.5705,
+      "n_listings": 11,
+      "n_excluded_as_likely_replica": 114,
+      "avg_days_to_sell": null,
+      "avg_want_count": 13,
+      "price_median": 11500,
+      "msrp_used": 20700,
+      "currency": "CNY",
+      "_caveat": "Unauthenticated P2P marketplace — VR may include undetected replicas despite filtering"
     }
   ],
   "LV Alma BB": [
@@ -1687,6 +1778,19 @@
       "avg_days_to_sell": null,
       "avg_want_count": 5.4,
       "price_median": 7890.0,
+      "msrp_used": 15100,
+      "currency": "CNY",
+      "_caveat": "Unauthenticated P2P marketplace — VR may include undetected replicas despite filtering"
+    },
+    {
+      "date": "2026-12-28",
+      "vr_median": 0.4868,
+      "vr_mean": 0.5834,
+      "n_listings": 18,
+      "n_excluded_as_likely_replica": 114,
+      "avg_days_to_sell": null,
+      "avg_want_count": 9.9,
+      "price_median": 7350.0,
       "msrp_used": 15100,
       "currency": "CNY",
       "_caveat": "Unauthenticated P2P marketplace — VR may include undetected replicas despite filtering"
